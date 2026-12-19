@@ -8,6 +8,7 @@ const paths: Record<string, ReactNode> = {
   pin: <><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></>,
   arrow: <path d="M4 12h15m-6-6 6 6-6 6"/>,
   back: <path d="M20 12H5m6-6-6 6 6 6"/>,
+  globe: <><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></>,
   chevron: <path d="m9 6 6 6-6 6"/>,
   clock: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></>,
   check: <path d="m5 12 4 4L19 6"/>,
@@ -105,6 +106,9 @@ const qrBits = ['111111100101101111111','100000101001001000001','101110101110001
 
 export default function App() {
   const [stack, setStack] = useState<Page[]>([{ kind: 'welcome' }])
+  const [historyIndex, setHistoryIndex] = useState(0)
+  const historyEnd = useRef(0)
+  const historySession = useRef(Date.now())
   const [sheet, setSheet] = useState<Sheet | null>(null)
   const [filter, setFilter] = useState('All')
   const [receipts, setReceipts] = useState<Receipt[]>(() => [{ id: 'HL-1001', ngo: 0, amount: 50, tip: 0, dates: [-12, -10, -7, -5].map(day) }])
@@ -124,13 +128,37 @@ export default function App() {
   const active = [...stack].reverse().find((item): item is Extract<Page, { kind: 'tab' }> => item.kind === 'tab')?.tab ?? 'Discover'
   const welcome = page.kind === 'welcome'
   useEffect(() => {
+    const session = historySession.current
+    window.history.replaceState({ ...window.history.state, heartly: { session, index: 0, stack: [{ kind: 'welcome' }] } }, '')
+    const restore = (event: PopStateEvent) => {
+      const entry = event.state?.heartly
+      if (entry?.session !== session) return
+      setSheet(null)
+      setStack(entry.stack)
+      setHistoryIndex(entry.index)
+    }
+    window.addEventListener('popstate', restore)
+    return () => window.removeEventListener('popstate', restore)
+  }, [])
+  useEffect(() => {
     window.scrollTo(0, 0)
     if (page.kind !== 'welcome') main.current?.focus({ preventScroll: true })
   }, [page])
 
-  const go = (next: Page) => { setSheet(null); setStack([...stack, next]) }
-  const tab = (next: Tab) => { setSheet(null); setStack([{ kind: 'welcome' }, { kind: 'tab', tab: next }]) }
-  const back = () => setStack(stack.slice(0, -1))
+  const navigate = (next: Page[]) => {
+    const index = historyIndex + 1
+    window.history.pushState({ ...window.history.state, heartly: { session: historySession.current, index, stack: next } }, '')
+    historyEnd.current = index
+    setSheet(null)
+    setHistoryIndex(index)
+    setStack(next)
+  }
+  const go = (next: Page) => navigate([...stack, next])
+  const tab = (next: Tab) => {
+    if (page.kind === 'tab' && page.tab === next) { setSheet(null); window.scrollTo(0, 0); return }
+    navigate([{ kind: 'welcome' }, { kind: 'tab', tab: next }])
+  }
+  const back = () => { if (historyIndex > 0) window.history.back() }
   const slots = (index: number) => ngos[index].slots - bookings.filter((booking) => booking.ngo === index).reduce((sum, booking) => sum + booking.size, 0)
   const event = (index: number) => { setSize(1); setChecks([false, false, false]); go({ kind: 'event', ngo: index }) }
   const gift = (index: number) => { setChoice(5); setCustom(''); setTipOn(false); setUpi('Google Pay'); setDemoPin(false); setSheet({ kind: 'give', ngo: index }) }
@@ -246,6 +274,11 @@ export default function App() {
   const shareText = shareReceipt ? `${showName ? 'Demo Giver' : 'A Heartly neighbour'} supported ${ngos[shareReceipt.ngo].name}${showAmount ? ` with ${money(shareReceipt.amount)}` : ''} on Heartly. Small acts make a big difference.` : ''
 
   return <div className="relative mx-auto flex min-h-dvh w-full max-w-[390px] flex-col bg-paper shadow-[0_0_70px_#51222c18]">
+    <nav aria-label="Browser controls" className="sticky top-0 z-30 flex items-center gap-1 border-b border-line bg-[#f7eeec] px-2.5 pb-1 pt-[max(4px,env(safe-area-inset-top))]">
+      <button aria-label="Browser back" disabled={historyIndex === 0} onClick={back} className="grid size-11 shrink-0 place-items-center rounded-full text-brand-dark hover:bg-blush disabled:text-muted/55 disabled:hover:bg-transparent"><Icon name="back" size={17}/></button>
+      <button aria-label="Browser forward" disabled={historyIndex >= historyEnd.current} onClick={() => window.history.forward()} className="grid size-11 shrink-0 place-items-center rounded-full text-brand-dark hover:bg-blush disabled:text-muted/55 disabled:hover:bg-transparent"><Icon name="arrow" size={17}/></button>
+      <div className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-sm font-medium text-muted"><Icon name="globe" size={15}/><span>Heartly</span><span aria-hidden="true">·</span><span>Web preview</span></div>
+    </nav>
     <header className="flex min-h-[76px] items-center justify-between gap-2 px-5">
       <div className="flex items-center gap-2.5">{!welcome && page.kind !== 'tab' ? <button aria-label="Go back" onClick={back} className={iconButton}><Icon name="back"/></button> : <span className="grid size-9 place-items-center rounded-[12px] bg-brand text-white"><Icon name="heart" size={19} className="fill-current"/></span>}<span className="text-[26px] leading-none font-bold tracking-[-.045em]">Heartly<span className="text-brand">.</span></span></div>
       <button onClick={() => setSheet({ kind: 'location' })} className="flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-white px-2.5 text-sm font-semibold text-muted hover:bg-blush"><Icon name="pin" size={15} className="text-brand"/> Bengaluru</button>
