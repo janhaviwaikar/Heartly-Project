@@ -1,9 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Outfit', sans-serif;
+  --color-paper: #fffbf6;
+  --color-ink: #301d23;
+  --color-muted: #69535a;
+  --color-brand: #b62b49;
+  --color-brand-dark: #95213b;
+  --color-blush: #fbe8eb;
+  --color-line: #eddde0;
+  --color-honey: #ffe8b6;
+}
 
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-[#f3e9e6] font-sans text-ink;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
   }
 
   :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
