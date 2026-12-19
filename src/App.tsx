@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Desktop from './Desktop'
+import { HeartlyMark, HeartlyWordmark, heartPath } from './HeartlyBrand'
 
 const paths: Record<string, ReactNode> = {
-  heart: <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/>,
+  heart: <path d={heartPath}/>,
   compass: <><circle cx="12" cy="12" r="9"/><path d="m15.8 8.2-2.2 5.4-5.4 2.2 2.2-5.4z"/></>,
   people: <><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2m2-15a3 3 0 0 1 0 6m4 9v-2a4 4 0 0 0-3-3.9"/></>,
   chart: <path d="M4 4v16h16M8 15v-3m5 3V9m5 6V6"/>,
@@ -305,7 +306,7 @@ export default function App() {
       <div aria-hidden="true" className="hidden w-[92px] shrink-0 md:block"/>
     </nav>
     <header className="flex min-h-[76px] items-center justify-between gap-2 px-5 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-3 md:border-b md:border-line md:px-8 lg:px-12">
-      <div className="flex items-center gap-2.5">{!welcome && page.kind !== 'tab' ? <button aria-label="Go back" onClick={back} className={iconButton}><Icon name="back"/></button> : <span className="grid size-9 place-items-center rounded-[12px] bg-brand text-white"><Icon name="heart" size={19} className="fill-current"/></span>}<span className="text-[26px] leading-none font-bold tracking-[-.045em]">Heartly<span className="text-brand">.</span></span></div>
+      <div className="flex items-center gap-2.5">{!welcome && page.kind !== 'tab' ? <button aria-label="Go back" onClick={back} className={iconButton}><Icon name="back"/></button> : <HeartlyMark/>}<HeartlyWordmark/></div>
       <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex lg:gap-3">{tabLinks(true)}</nav>
       <button onClick={() => setSheet({ kind: 'location' })} className="flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-white px-2.5 text-sm font-semibold text-muted hover:bg-blush md:justify-self-end md:px-4"><Icon name="pin" size={15} className="text-brand"/> Bengaluru</button>
     </header>

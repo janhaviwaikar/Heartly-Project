@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Booking, Ngo, Receipt } from './App'
+import { HeartlyMark, HeartlyWordmark, heartPath } from './HeartlyBrand'
 
 type Props = { ngos: Ngo[]; receipts: Receipt[]; bookings: Booking[]; addReceipt: (receipt: Receipt) => void; addBooking: (booking: Booking) => void; completeBooking: (id: string) => void }
 type DialogState = { type: 'gift'; ngo: number } | { type: 'pass'; booking: Booking; slot: number } | { type: 'note'; title: string; text: string } | { type: 'signin' }
@@ -33,7 +34,7 @@ const marks: Record<string, ReactNode> = {
   arrow: <path d="M4 12h15m-6-6 6 6-6 6"/>, search: <><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></>,
   pin: <><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.4"/></>,
   shield: <><path d="m12 2 8 4v6c0 4-4 8-8 10-4-2-8-6-8-10V6z"/><path d="m8.5 12 2.4 2.4 4.6-4.8"/></>,
-  heart: <path d="M12 21 4 13a5 5 0 1 1 8-6 5 5 0 1 1 8 6Z"/>, photo: <><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-4 3 3 4-5 5 6"/></>,
+  heart: <path d={heartPath}/>, photo: <><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-4 3 3 4-5 5 6"/></>,
   check: <path d="m5 12 4 4L19 6"/>, close: <path d="m6 6 12 12M18 6 6 18"/>,
   book: <path d="M12 6c-3-2-6-2-9-1v13c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1v13"/>,
   bowl: <path d="M3 13h18a9 9 0 0 1-18 0Zm5 8h8M8 9c-2-3 2-3 0-6m5 6c-2-3 2-3 0-6m5 6c-2-3 2-3 0-6"/>,
@@ -46,7 +47,7 @@ function Icon({ name, size = 20 }: { name: string; size?: number }) {
   return <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">{marks[name]}</svg>
 }
 function Logo() {
-  return <a href="#/home" aria-label="Handful home" className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-lg text-[25px] font-extrabold tracking-[-.055em] text-web-deep hover:text-web-teal"><span className="grid size-9 place-items-center rounded-[11px] bg-web-teal text-white"><Icon name="hand" size={22}/></span>Handful<span className="-ml-1 text-web-teal">.</span></a>
+  return <a href="#/home" aria-label="Heartly home" className="inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg text-ink hover:text-brand"><HeartlyMark/><HeartlyWordmark/></a>
 }
 function Illustration() {
   return <svg aria-hidden="true" viewBox="0 0 520 310" className="block w-full rounded-[26px]">
@@ -72,8 +73,8 @@ function Title({ kicker, title, text }: { kicker: string; title: string; text?: 
 function Popup({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => { const dialog = ref.current; dialog?.showModal(); return () => dialog?.close() }, [])
-  return <dialog ref={ref} aria-labelledby="handful-dialog" onCancel={(e) => { e.preventDefault(); close() }} onClick={(e) => { if (e.target === e.currentTarget) close() }} className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-[480px] overflow-auto rounded-[24px] border border-web-line bg-web-paper text-web-ink shadow-xl backdrop:bg-web-ink/55">
-    <div className="p-6"><div className="mb-4 flex items-center justify-between gap-3"><h2 id="handful-dialog" className={h2}>{title}</h2><button className={`${plain} px-3`} aria-label="Close dialog" onClick={close}><Icon name="close"/></button></div>{children}</div>
+  return <dialog ref={ref} aria-labelledby="heartly-dialog" onCancel={(e) => { e.preventDefault(); close() }} onClick={(e) => { if (e.target === e.currentTarget) close() }} className="fixed inset-0 m-auto max-h-[90dvh] w-[calc(100%-2rem)] max-w-[480px] overflow-auto rounded-[24px] border border-web-line bg-web-paper text-web-ink shadow-xl backdrop:bg-web-ink/55">
+    <div className="p-6"><div className="mb-4 flex items-center justify-between gap-3"><h2 id="heartly-dialog" className={h2}>{title}</h2><button className={`${plain} px-3`} aria-label="Close dialog" onClick={close}><Icon name="close"/></button></div>{children}</div>
   </dialog>
 }
 function save(filename: string, content: string, type: string) {
@@ -82,7 +83,7 @@ function save(filename: string, content: string, type: string) {
   a.click(); window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 function pdf(receipt: Receipt, ngo: Ngo) {
-  const rows = ['Handful - Impact receipt', `Receipt: ${receipt.id}`, `NGO: ${ngo.name}`, `Gift: INR ${receipt.amount}  |  Tip: INR ${receipt.tip}`, ...['Received', 'Pooled', 'Used', 'Proof added'].map((s, i) => `${s}: ${receipt.dates[i] ? date(receipt.dates[i]) : 'Pending'}`), 'Demo receipt - no money was transferred.']
+  const rows = ['Heartly - Impact receipt', `Receipt: ${receipt.id}`, `NGO: ${ngo.name}`, `Gift: INR ${receipt.amount}  |  Tip: INR ${receipt.tip}`, ...['Received', 'Pooled', 'Used', 'Proof added'].map((s, i) => `${s}: ${receipt.dates[i] ? date(receipt.dates[i]) : 'Pending'}`), 'Demo receipt - no money was transferred.']
   const stream = `BT /F1 15 Tf 54 780 Td 25 TL ${rows.map((s, i) => `${i ? 'T* ' : ''}(${safePdf(s)}) Tj`).join('\n')} ET`
   const objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>', `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`]
   let file = '%PDF-1.4\n'; const offsets = [0]
@@ -109,7 +110,7 @@ function Gift({ initial, ngos, add, onReceipt }: { initial: number; ngos: Ngo[];
   if (stage === 2 && result) return <div><div className="mb-4 rounded-2xl bg-web-mint p-4"><p className="flex items-center gap-2 text-lg font-bold"><Icon name="check"/> Gift received</p><p className="mt-2">{money(result.amount)} for {ngos[result.ngo].name}. No money was transferred.</p></div><button className={`${solid} w-full`} onClick={() => onReceipt(result.id)}>View impact receipt <Icon name="arrow"/></button></div>
   if (stage === 1) return <div className="space-y-4">
     <p className="text-web-muted">{money(amount + (tip ? 5 : 0))} total · {ngos[ngo].name}</p>
-    {upi === 'Scan QR' ? <div className="rounded-2xl bg-web-mint p-4 text-center"><img src="/handful-demo-qr.svg" alt="Scannable QR containing a demo-only message" className="mx-auto size-36"/><p className="mt-2">This code contains demo text only. It cannot move money.</p></div> : <p className="rounded-2xl bg-web-mint p-4">This simulates approval in {upi}. No app will open and no PIN is needed.</p>}
+    {upi === 'Scan QR' ? <div className="rounded-2xl bg-web-mint p-4 text-center"><img src="/heartly-demo-qr.svg" alt="Scannable QR containing a demo-only message" className="mx-auto size-36"/><p className="mt-2">This code contains demo text only. It cannot move money.</p></div> : <p className="rounded-2xl bg-web-mint p-4">This simulates approval in {upi}. No app will open and no PIN is needed.</p>}
     <button className={`${solid} w-full`} onClick={confirm}>Simulate successful payment</button><button className={`${plain} w-full`} onClick={() => setStage(0)}>Back to gift options</button>
   </div>
   return <div className="space-y-4">
@@ -140,8 +141,8 @@ function ReceiptShare({ receipt, ngo }: { receipt: Receipt; ngo: Ngo }) {
   const [name, setName] = useState(false)
   const [amount, setAmount] = useState(false)
   const [status, setStatus] = useState('')
-  const text = `${name ? 'Demo giver' : 'A Handful neighbour'} supported ${ngo.name}${amount ? ` with ${money(receipt.amount)}` : ''}.`
-  return <section className={`${panel} p-5`}><h2 className={h2}>Share</h2><div className="my-3 rounded-xl bg-web-mint p-4 text-web-deep"><p className="mb-1 font-bold">Handful.</p><p className="text-lg font-semibold">{text}</p></div>
+  const text = `${name ? 'Demo giver' : 'A Heartly neighbour'} supported ${ngo.name}${amount ? ` with ${money(receipt.amount)}` : ''}.`
+  return <section className={`${panel} p-5`}><h2 className={h2}>Share</h2><div className="my-3 rounded-xl bg-web-mint p-4 text-web-deep"><p className="mb-2 flex items-center gap-2 text-ink"><HeartlyMark/><HeartlyWordmark/></p><p className="text-lg font-semibold">{text}</p></div>
     <label className="flex min-h-11 items-center gap-2"><input className="size-5 accent-web-teal" type="checkbox" checked={name} onChange={(e) => { setName(e.target.checked); setStatus('') }}/> Show demo name</label>
     <label className="flex min-h-11 items-center gap-2"><input className="size-5 accent-web-teal" type="checkbox" checked={amount} onChange={(e) => { setAmount(e.target.checked); setStatus('') }}/> Show amount</label>
     <button className={plain} onClick={async () => { try { await navigator.clipboard.writeText(text); setStatus('Share text copied.') } catch { setStatus('Select the text in the card to copy it.') } }}>Copy share text</button>{status && <p role="status" className="mt-2 text-web-muted">{status}</p>}
@@ -190,7 +191,7 @@ export default function Desktop({ ngos, receipts, bookings, addReceipt, addBooki
   }
   useEffect(() => {
     const previous = document.title
-    document.title = 'Handful — Small acts. Real impact.'
+    document.title = 'Heartly — Do good close to home'
     const read = () => { setRoute(pathOf()); setDialog(null) }
     window.addEventListener('hashchange', read)
     return () => { document.title = previous; window.removeEventListener('hashchange', read) }
@@ -252,7 +253,7 @@ export default function Desktop({ ngos, receipts, bookings, addReceipt, addBooki
       <section className="pb-10"><div className="mb-4 flex items-end justify-between gap-3"><div><p className={eyebrow}>From the neighbourhood</p><h2 className={`${h2} mt-1`}>{t('Proof just added', 'नए सबूत')}</h2></div><a className={link} href="#/impact">View impact ledger</a></div><div className="grid grid-cols-3 gap-4 lg:gap-5">{[0, 1, 3].map((i) => <div key={i}>{proof(i)}</div>)}</div></section>
       <div className="pb-12">{verify}</div>
     </>
-    if (page === 'verify') return <><Title kicker="Transparency" title="How we verify NGOs" text="All organisations and proof in this prototype are fictional. These tiers show how Handful would present its checks."/>{verify}</>
+    if (page === 'verify') return <><Title kicker="Transparency" title="How we verify NGOs" text="All organisations and proof in this prototype are fictional. These tiers show how Heartly would present its checks."/>{verify}</>
     if (page === 'discover') return <><Title kicker="Bengaluru · Local causes" title={t('Discover near you', 'पास में खोजें')} text="Find a verified NGO, make a small gift, or show up for a local event."/>
       <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
         <aside className={`${panel} ${filterOpen ? 'block' : 'hidden'} p-5 lg:block lg:self-start`} id="web-filters"><h2 className="mb-4 text-xl font-bold">Filters</h2>{filterControl}</aside>
@@ -293,7 +294,7 @@ export default function Desktop({ ngos, receipts, bookings, addReceipt, addBooki
     }
     if (page === 'impact') return <><Title kicker="Your neighbourhood footprint" title={t('Impact ledger', 'असर का लेखा')} text="See how your gifts and your time add up. This ledger includes sample activity."/>
       <div className="mb-6 grid grid-cols-4 gap-4">{stat('Total given', money(allReceipts.reduce((s, r) => s + r.amount, 0)))}{stat('Gifts', allReceipts.length)}{stat('NGOs supported', new Set(allReceipts.map((r) => r.ngo)).size)}{stat('Hours volunteered', bookings.filter((b) => b.completed).length * 2)}</div>
-      <section className={`${panel} overflow-hidden`}><div className="flex flex-wrap items-end gap-3 p-4"><h2 className={`${h2} mr-auto self-center`}>Receipts</h2><label>Status<select className={`${field} mt-1`} value={ledgerStatus} onChange={(e) => { setLedgerStatus(e.target.value); setLedgerPage(1) }}><option value="">All statuses</option><option value="proof">Proof added</option><option value="waiting">Awaiting proof</option></select></label><label>NGO<select className={`${field} mt-1`} value={ledgerNgo} onChange={(e) => { setLedgerNgo(e.target.value); setLedgerPage(1) }}><option value="">All NGOs</option>{ngos.map((n, i) => <option key={n.name} value={i}>{n.name}</option>)}</select></label><label>Sort<select className={`${field} mt-1`} value={ledgerSort} onChange={(e) => { setLedgerSort(e.target.value); setLedgerPage(1) }}><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="amount">Highest gift</option></select></label><button className={plain} onClick={() => save('handful-impact.csv', ['Receipt,NGO,Amount INR,Status', ...visibleReceipts.map((r) => `${r.id},"${ngos[r.ngo].name}",${r.amount},${r.dates.length === 4 ? 'Proof added' : 'Awaiting proof'}`)].join('\n'), 'text/csv;charset=utf-8')}><Icon name="download"/> Export</button></div>
+      <section className={`${panel} overflow-hidden`}><div className="flex flex-wrap items-end gap-3 p-4"><h2 className={`${h2} mr-auto self-center`}>Receipts</h2><label>Status<select className={`${field} mt-1`} value={ledgerStatus} onChange={(e) => { setLedgerStatus(e.target.value); setLedgerPage(1) }}><option value="">All statuses</option><option value="proof">Proof added</option><option value="waiting">Awaiting proof</option></select></label><label>NGO<select className={`${field} mt-1`} value={ledgerNgo} onChange={(e) => { setLedgerNgo(e.target.value); setLedgerPage(1) }}><option value="">All NGOs</option>{ngos.map((n, i) => <option key={n.name} value={i}>{n.name}</option>)}</select></label><label>Sort<select className={`${field} mt-1`} value={ledgerSort} onChange={(e) => { setLedgerSort(e.target.value); setLedgerPage(1) }}><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="amount">Highest gift</option></select></label><button className={plain} onClick={() => save('heartly-impact.csv', ['Receipt,NGO,Amount INR,Status', ...visibleReceipts.map((r) => `${r.id},"${ngos[r.ngo].name}",${r.amount},${r.dates.length === 4 ? 'Proof added' : 'Awaiting proof'}`)].join('\n'), 'text/csv;charset=utf-8')}><Icon name="download"/> Export</button></div>
       <div className="overflow-x-auto"><table className="w-full text-left"><thead className="bg-web-mint"><tr>{['Receipt', 'NGO', 'Date', 'Amount', 'Status'].map((h) => <th className="px-4 py-3 font-semibold" key={h} scope="col">{h}</th>)}</tr></thead><tbody>{visibleReceipts.slice((current - 1) * 3, current * 3).map((r) => <tr key={r.id} className="border-b border-web-line hover:bg-web-paper"><td className="px-4"><a className={`${link} inline-flex min-h-11 items-center`} href={`#/receipt/${r.id}`}>{r.id}</a></td><td className="p-4">{ngos[r.ngo].name}</td><td className="p-4">{date(r.dates[0])}</td><td className="p-4 font-semibold">{money(r.amount)}</td><td className="p-4">{r.dates.length === 4 ? 'Proof added' : r.dates.length > 1 ? 'Pooled' : 'Received'}</td></tr>)}{!visibleReceipts.length && <tr><td colSpan={5} className="p-4">No receipts match these filters.</td></tr>}</tbody></table></div>
       <div className="flex items-center justify-end gap-3 p-4"><p className="mr-auto text-web-muted" aria-live="polite">{visibleReceipts.length} receipts · Page {current} of {pages}</p><button className={plain} disabled={current === 1} onClick={() => setLedgerPage(current - 1)}>Previous</button><button className={plain} disabled={current === pages} onClick={() => setLedgerPage(current + 1)}>Next</button></div></section></>
     if (page === 'ngo-dashboard') {
@@ -310,7 +311,7 @@ export default function Desktop({ ngos, receipts, bookings, addReceipt, addBooki
           {tab === 'Donations' && <div className="space-y-3">{stat('Total demo donations', money(allReceipts.reduce((sum, r) => sum + r.amount, 0)))}<a className={plain} href="#/impact">View donation ledger</a></div>}
         </section></div>
     }
-    return <><Title kicker="Handful" title="Page not found"/><a href="#/home" className={solid}>Back to home</a></>
+    return <><Title kicker="Heartly" title="Page not found"/><a href="#/home" className={solid}>Back to home</a></>
   }
 
   const crumbs: [string, string][] = [['Home', 'home']]
@@ -336,17 +337,17 @@ export default function Desktop({ ngos, receipts, bookings, addReceipt, addBooki
       {content()}
     </main>
     <footer className="border-t border-web-line bg-web-mint"><div className={`${shell} flex flex-wrap items-center justify-between gap-4 py-6`}><div><Logo/><p className="mt-1 text-web-muted">Bengaluru · Mock prototype</p></div><nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5">
-      <button className={`${link} min-h-11`} onClick={() => note('About Handful', 'Handful helps neighbours find verified local causes, give or volunteer, and see the proof. This is a fictional prototype.')}>About</button><a className={`${link} inline-flex min-h-11 items-center`} href="#/verify">How we verify NGOs</a><a className={`${link} inline-flex min-h-11 items-center`} href="#/ngo-dashboard">For NGOs</a><button className={`${link} min-h-11`} onClick={() => note('Privacy', 'This prototype stores changes only for the current session. It has no payment connection or real account services. Share previews hide name and amount by default.')}>Privacy</button><button className={`${link} min-h-11`} onClick={() => note('Contact', 'Handful is a demo, so there is no monitored inbox. For an event, the mock coordinator is shown on the event detail page.')}>Contact</button>
+      <button className={`${link} min-h-11`} onClick={() => note('About Heartly', 'Heartly helps neighbours find verified local causes, give or volunteer, and see the proof. This is a fictional prototype.')}>About</button><a className={`${link} inline-flex min-h-11 items-center`} href="#/verify">How we verify NGOs</a><a className={`${link} inline-flex min-h-11 items-center`} href="#/ngo-dashboard">For NGOs</a><button className={`${link} min-h-11`} onClick={() => note('Privacy', 'This prototype stores changes only for the current session. It has no payment connection or real account services. Share previews hide name and amount by default.')}>Privacy</button><button className={`${link} min-h-11`} onClick={() => note('Contact', 'Heartly is a demo, so there is no monitored inbox. For an event, the mock coordinator is shown on the event detail page.')}>Contact</button>
     </nav></div></footer>
-    {dialog && <Popup key={dialog.type} title={dialog.type === 'gift' ? 'Make a gift' : dialog.type === 'pass' ? 'Your volunteer pass' : dialog.type === 'signin' ? 'Handful demo account' : dialog.title} close={() => setDialog(null)}>
+    {dialog && <Popup key={dialog.type} title={dialog.type === 'gift' ? 'Make a gift' : dialog.type === 'pass' ? 'Your volunteer pass' : dialog.type === 'signin' ? 'Heartly demo account' : dialog.title} close={() => setDialog(null)}>
       {dialog.type === 'gift' && <Gift initial={dialog.ngo} ngos={ngos} add={addReceipt} onReceipt={(id) => nav(`receipt/${id}`)}/>}
       {dialog.type === 'note' && <p className="text-web-muted">{dialog.text}</p>}
       {dialog.type === 'signin' && <><p className="mb-4 text-web-muted">Try a session-only demo account. No password, email, or real account is needed.</p><button className={solid} onClick={() => { setSignedIn(!signedIn); setDialog(null) }}>{signedIn ? 'Sign out of demo' : 'Continue as demo user'}</button></>}
-      {dialog.type === 'pass' && pass && <div className="space-y-3"><div className="rounded-2xl bg-web-mint p-4 text-center"><p className="text-lg font-bold">{ngos[pass.ngo].event}</p><p>{date(offsetDay(ngos[pass.ngo].days))} · {slotsOf(ngos[pass.ngo])[dialog.slot]}</p><p>{pass.size} booked · {pass.id}</p><img src="/handful-demo-qr.svg" alt="Scannable QR containing demo text, not a real check-in code" className="mx-auto my-3 size-32"/><p>{pass.completed ? 'Completed in this demo' : 'Confirmed · Demo pass'}</p></div>
+      {dialog.type === 'pass' && pass && <div className="space-y-3"><div className="rounded-2xl bg-web-mint p-4 text-center"><p className="text-lg font-bold">{ngos[pass.ngo].event}</p><p>{date(offsetDay(ngos[pass.ngo].days))} · {slotsOf(ngos[pass.ngo])[dialog.slot]}</p><p>{pass.size} booked · {pass.id}</p><img src="/heartly-demo-qr.svg" alt="Scannable QR containing demo text, not a real check-in code" className="mx-auto my-3 size-32"/><p>{pass.completed ? 'Completed in this demo' : 'Confirmed · Demo pass'}</p></div>
         <button className={`${solid} w-full`} onClick={() => {
           const n = ngos[pass.ngo]; const ymd = dateInput(offsetDay(n.days)).replaceAll('-', '')
           const times = dialog.slot ? ['150000', '170000'] : [['100000', '120000'], ['090000', '110000'], ['080000', '100000'], ['073000', '093000']][pass.ngo]
-          save(`${pass.id}.ics`, ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Handful//Demo Calendar//EN', 'BEGIN:VEVENT', `UID:${pass.id}@handful.example`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')}`, `DTSTART;TZID=Asia/Kolkata:${ymd}T${times[0]}`, `DTEND;TZID=Asia/Kolkata:${ymd}T${times[1]}`, `SUMMARY:${n.event} (Handful demo)`, `LOCATION:${n.area}\\, Bengaluru`, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n'), 'text/calendar;charset=utf-8')
+          save(`${pass.id}.ics`, ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Heartly//Demo Calendar//EN', 'BEGIN:VEVENT', `UID:${pass.id}@heartly.example`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')}`, `DTSTART;TZID=Asia/Kolkata:${ymd}T${times[0]}`, `DTEND;TZID=Asia/Kolkata:${ymd}T${times[1]}`, `SUMMARY:${n.event} (Heartly demo)`, `LOCATION:${n.area}\\, Bengaluru`, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n'), 'text/calendar;charset=utf-8')
         }}><Icon name="calendar"/> Add to calendar</button>
         <button className={`${plain} w-full`} onClick={() => { if (!pass.completed) completeBooking(pass.id); nav('impact') }}>{pass.completed ? 'See impact' : 'Simulate attendance and see impact'}</button>
       </div>}
