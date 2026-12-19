@@ -85,9 +85,9 @@ function Modal({ title, close, children }: { title: string; close: () => void; c
     dialog?.showModal()
     return () => dialog?.close()
   }, [])
-  return <dialog ref={ref} aria-labelledby="sheet-title" onCancel={(event) => { event.preventDefault(); close() }} onClick={(event) => { if (event.target === event.currentTarget) close() }} className="fixed inset-x-0 top-auto bottom-0 m-0 mx-auto max-h-[92dvh] w-full max-w-[390px] overflow-y-auto rounded-t-[30px] border border-line bg-paper text-ink shadow-2xl backdrop:bg-ink/45">
-    <div className="p-5 pb-7">
-      <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-line" />
+  return <dialog ref={ref} aria-labelledby="sheet-title" onCancel={(event) => { event.preventDefault(); close() }} onClick={(event) => { if (event.target === event.currentTarget) close() }} className="fixed inset-x-0 top-auto bottom-0 m-0 mx-auto max-h-[92dvh] w-full max-w-[390px] overflow-y-auto rounded-t-[30px] border border-line bg-paper text-ink shadow-2xl backdrop:bg-ink/45 md:inset-0 md:m-auto md:max-w-[480px] md:rounded-[26px]">
+    <div className="p-5 pb-7 md:p-7">
+      <div className="mx-auto mb-3 h-1 w-9 rounded-full bg-line md:hidden" />
       <div className="mb-4 flex items-center justify-between gap-3"><h2 id="sheet-title" className="text-[25px] leading-tight font-bold">{title}</h2><button aria-label="Close sheet" onClick={close} className={iconButton}><Icon name="close" /></button></div>
       {children}
     </div>
@@ -95,7 +95,7 @@ function Modal({ title, close, children }: { title: string; close: () => void; c
 }
 
 function Heading({ eyebrow, title, detail }: { eyebrow: string; title: string; detail?: string }) {
-  return <div className="mb-5"><p className="mb-1 text-sm font-semibold tracking-wide text-brand-dark">{eyebrow}</p><h1 className="text-[34px] leading-[1.08] font-bold tracking-tight">{title}</h1>{detail && <p className="mt-2 text-base leading-snug text-muted">{detail}</p>}</div>
+  return <div className="mb-5 md:mb-7"><p className="mb-1 text-sm font-semibold tracking-wide text-brand-dark">{eyebrow}</p><h1 className="text-[34px] leading-[1.08] font-bold tracking-tight md:text-5xl">{title}</h1>{detail && <p className="mt-2 text-base leading-snug text-muted md:text-lg">{detail}</p>}</div>
 }
 
 function Tile({ ngo }: { ngo: typeof ngos[number] }) {
@@ -179,14 +179,14 @@ export default function App() {
 
   function EventCard({ index }: { index: number }) {
     const ngo = ngos[index]
-    return <button onClick={() => event(index)} className={`${surface} flex w-full items-center gap-3 p-3.5 text-left hover:border-brand`}>
+    return <button onClick={() => event(index)} className={`${surface} flex w-full items-center gap-3 p-3.5 text-left hover:border-brand md:p-5`}>
       <Tile ngo={ngo}/><span className="min-w-0 flex-1"><span className="block font-bold leading-tight">{ngo.event}</span><span className="mt-1 block text-sm text-muted">{eventDate(index)} · {ngo.area}</span><span className="mt-1 block text-sm font-medium text-brand-dark">{slots(index)} spots left · 2 hrs</span></span><Icon name="chevron" size={17} className="text-brand"/>
     </button>
   }
 
   function NgoCard({ index }: { index: number }) {
     const ngo = ngos[index]
-    return <article className={`${surface} p-3.5`}>
+    return <article className={`${surface} p-3.5 md:p-5`}>
       <button onClick={() => go({ kind: 'profile', ngo: index })} className="flex min-h-12 w-full items-center gap-3 text-left">
         <Tile ngo={ngo}/><span className="min-w-0 flex-1"><span className="block text-[17px] leading-tight font-bold">{ngo.name}</span><span className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-muted">{ngo.category}<span className="inline-flex items-center gap-1 font-medium text-[#375f40]"><Icon name="shield" size={14}/> Verified</span></span></span><Icon name="chevron" size={17} className="text-brand"/>
       </button>
@@ -196,33 +196,37 @@ export default function App() {
   }
 
   function Content() {
-    if (page.kind === 'welcome') return <>
-      <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-honey px-3 py-1.5 text-xs font-bold tracking-[.13em] text-[#69400e]"><span aria-hidden="true" className="text-sm leading-none">✦</span> GOOD BEGINS NEARBY</div>
-      <h1 className="text-[clamp(33px,10vw,42px)] leading-[1.06] font-bold tracking-[-.045em]">Give ₹5.<br/>Show up for 2 hours.<br/><span className="text-brand">See what happened.</span></h1>
-      <p className="mt-3.5 mb-5 max-w-[32ch] text-base leading-[1.4] text-muted">Small acts make a big difference, right in your neighbourhood.</p>
-      <Art />
-      <div className="mt-5 grid gap-1.5">
-        <button onClick={() => tab('Discover')} className={`${primary} relative min-h-[52px]!`}>Get started <Icon name="arrow" className="absolute right-4"/></button>
-        <button onClick={() => tab('Discover')} className="flex min-h-11 items-center justify-center gap-2 rounded-[14px] text-base font-semibold text-brand-dark hover:bg-blush">Browse as guest</button>
+    if (page.kind === 'welcome') return <section className="md:grid md:w-full md:grid-cols-[1fr_1.05fr] md:content-center md:gap-x-8 lg:gap-x-14">
+      <div className="min-w-0 md:self-end">
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-honey px-3 py-1.5 text-xs font-bold tracking-[.13em] text-[#69400e]"><span aria-hidden="true" className="text-sm leading-none">✦</span> GOOD BEGINS NEARBY</div>
+        <h1 className="text-[clamp(33px,10vw,42px)] leading-[1.06] font-bold tracking-[-.045em] md:text-[clamp(35px,4.9vw,68px)]">Give ₹5.<br/>Show up for 2 hours.<br/><span className="text-brand">See what happened.</span></h1>
+        <p className="mt-3.5 mb-5 max-w-[32ch] text-base leading-[1.4] text-muted md:mt-5 md:mb-0 md:text-lg lg:text-xl">Small acts make a big difference, right in your neighbourhood.</p>
       </div>
-      <p className="mt-1 flex items-center justify-center gap-1.5 text-sm text-muted"><Icon name="shield" size={15}/> Verified NGOs · Real-world causes</p>
-    </>
+      <div className="md:col-start-2 md:row-span-2 md:row-start-1 md:self-center"><Art /></div>
+      <div className="md:col-start-1 md:row-start-2">
+        <div className="mt-5 grid gap-1.5 md:flex md:flex-wrap md:items-center md:gap-3">
+          <button onClick={() => tab('Discover')} className={`${primary} relative min-h-[52px]! md:min-w-41 md:justify-start md:pr-11`}>Get started <Icon name="arrow" className="absolute right-4"/></button>
+          <button onClick={() => tab('Discover')} className="flex min-h-11 items-center justify-center gap-2 rounded-[14px] text-base font-semibold text-brand-dark hover:bg-blush md:min-h-[52px] md:px-4">Browse as guest</button>
+        </div>
+        <p className="mt-1 flex items-center justify-center gap-1.5 text-sm text-muted md:mt-4 md:justify-start"><Icon name="shield" size={15}/> Verified NGOs · Real-world causes</p>
+      </div>
+    </section>
     if (page.kind === 'tab') {
       if (page.tab === 'Discover') {
         const items = ngos.map((ngo, index) => ({ ngo, index })).filter(({ ngo }) => filter === 'All' || ngo.category === filter)
         return <><Heading eyebrow="GOOD BEGINS NEARBY" title="Discover nearby" detail="Find a local cause and help in a way that works for you."/>
           <div className="mb-4 flex flex-wrap gap-1.5" aria-label="Filter causes">{['All', ...ngos.map((ngo) => ngo.category)].map((item) => <button key={item} aria-pressed={filter === item} onClick={() => setFilter(item)} className={`min-h-11 rounded-full border px-2.5 text-sm font-medium ${filter === item ? 'border-brand bg-brand text-white' : 'border-line bg-white text-muted hover:bg-blush'}`}>{item}</button>)}</div>
-          <p className="mb-2 text-sm font-semibold text-muted">{items.length} {items.length === 1 ? 'cause' : 'causes'} near you</p><div className="grid gap-3">{items.map(({ index }) => <NgoCard key={index} index={index}/>)}</div></>
+          <p className="mb-2 text-sm font-semibold text-muted">{items.length} {items.length === 1 ? 'cause' : 'causes'} near you</p><div className="grid gap-3 md:grid-cols-2 md:gap-4">{items.map(({ index }) => <NgoCard key={index} index={index}/>)}</div></>
       }
       if (page.tab === 'Volunteer') return <><Heading eyebrow="GIVE YOUR TIME" title="Show up nearby" detail="A couple of hours can make someone’s day. Find a group event near you."/>
         {bookings.length > 0 && <section className="mb-6"><h2 className="mb-2 text-lg font-bold">Your bookings</h2><div className="grid gap-2">{bookings.map((booking) => <button key={booking.id} onClick={() => go({ kind: 'pass', id: booking.id })} className={`${surface} flex min-h-11 items-center justify-between gap-3 p-3 text-left font-semibold`}><span>{ngos[booking.ngo].event}<span className="block text-sm font-normal text-muted">{booking.completed ? 'Completed' : `${booking.size} ${booking.size === 1 ? 'person' : 'people'} · View pass`}</span></span><Icon name="chevron" size={17}/></button>)}</div></section>}
-        <h2 className="mb-2 text-lg font-bold">Upcoming events</h2><div className="grid gap-3">{ngos.map((ngo, index) => <EventCard index={index} key={ngo.name}/>)}</div></>
+        <h2 className="mb-2 text-lg font-bold">Upcoming events</h2><div className="grid gap-3 md:grid-cols-2 md:gap-4">{ngos.map((ngo, index) => <EventCard index={index} key={ngo.name}/>)}</div></>
       if (page.tab === 'Give') return <><Heading eyebrow="SMALL GIFTS ADD UP" title="Give nearby" detail="Start with ₹5 and follow what your gift makes possible."/>
         <div className="mb-4 flex gap-2 rounded-2xl bg-honey p-3 text-sm font-medium text-[#69400e]"><Icon name="shield" size={19}/> Demo payments only. No money will move.</div>
-        <div className="grid gap-3">{ngos.map((ngo, index) => <article key={ngo.name} className={`${surface} flex items-center gap-3 p-3`}><Tile ngo={ngo}/><div className="min-w-0 flex-1"><h2 className="font-bold leading-tight">{ngo.name}</h2><p className="mt-1 text-sm text-muted">{ngo.category} · {ngo.distance}</p></div><button onClick={() => gift(index)} className={`${secondary} shrink-0 bg-blush`}>Give ₹5</button></article>)}</div></>
+        <div className="grid gap-3 md:grid-cols-2 md:gap-4">{ngos.map((ngo, index) => <article key={ngo.name} className={`${surface} flex items-center gap-3 p-3 md:p-5`}><Tile ngo={ngo}/><div className="min-w-0 flex-1"><h2 className="font-bold leading-tight">{ngo.name}</h2><p className="mt-1 text-sm text-muted">{ngo.category} · {ngo.distance}</p></div><button onClick={() => gift(index)} className={`${secondary} shrink-0 bg-blush`}>Give ₹5</button></article>)}</div></>
       const totals = [money(receipts.reduce((sum, receipt) => sum + receipt.amount, 0)), receipts.length, `${bookings.filter((booking) => booking.completed).length * 2} h`]
       return <><Heading eyebrow="YOUR GOOD ADDS UP" title="Your impact" detail="Your gifts and completed volunteering, in one place."/>
-        <div className="mb-6 grid grid-cols-3 gap-2">{['Total given', 'Gifts', 'Hours volunteered'].map((item, index) => <div key={item} className="rounded-2xl bg-blush px-2 py-3 text-center"><p className="text-[22px] leading-tight font-bold break-words text-brand-dark">{totals[index]}</p><p className="mt-1 text-sm leading-tight text-muted">{item}</p></div>)}</div>
+        <div className="mb-6 grid grid-cols-3 gap-2 md:gap-4">{['Total given', 'Gifts', 'Hours volunteered'].map((item, index) => <div key={item} className="rounded-2xl bg-blush px-2 py-3 text-center md:px-5 md:py-5 md:text-left"><p className="text-[22px] leading-tight font-bold break-words text-brand-dark md:text-4xl">{totals[index]}</p><p className="mt-1 text-sm leading-tight text-muted md:text-base">{item}</p></div>)}</div>
         <h2 className="mb-2 text-xl font-bold">Impact receipts</h2><div className="grid gap-2">{receipts.map((receipt) => <button key={receipt.id} onClick={() => go({ kind: 'receipt', id: receipt.id })} className={`${surface} flex w-full items-center gap-3 p-3 text-left hover:border-brand`}><Tile ngo={ngos[receipt.ngo]}/><span className="min-w-0 flex-1"><span className="block font-semibold leading-tight">{ngos[receipt.ngo].name}</span><span className="mt-1 block text-sm text-muted">{receipt.dates.length === 4 ? 'Proof added' : 'Received'} · {formatDate(receipt.dates[0])}</span></span><span className="font-bold text-brand-dark">{money(receipt.amount)}</span><Icon name="chevron" size={16}/></button>)}</div>
         <p className="mt-4 text-sm text-muted">Includes one sample gift. Changes last for this preview session.</p></>
     }
@@ -273,19 +277,26 @@ export default function App() {
   const shareReceipt = sheet?.kind === 'share' ? sheet.receipt : undefined
   const shareText = shareReceipt ? `${showName ? 'Demo Giver' : 'A Heartly neighbour'} supported ${ngos[shareReceipt.ngo].name}${showAmount ? ` with ${money(shareReceipt.amount)}` : ''} on Heartly. Small acts make a big difference.` : ''
 
-  return <div className="relative mx-auto flex min-h-dvh w-full max-w-[390px] flex-col bg-paper shadow-[0_0_70px_#51222c18]">
-    <nav aria-label="Browser controls" className="sticky top-0 z-30 flex items-center gap-1 border-b border-line bg-[#f7eeec] px-2.5 pb-1 pt-[max(4px,env(safe-area-inset-top))]">
+  const tabLinks = (desktop: boolean) => tabs.map(({ name, icon }) => <button key={name} onClick={() => tab(name)} aria-current={!welcome && name === active ? 'page' : undefined} className={desktop
+    ? `flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold lg:gap-2 lg:px-4 ${!welcome && name === active ? 'bg-blush text-brand-dark' : 'text-muted hover:bg-blush'}`
+    : `flex min-h-[55px] flex-col items-center justify-center gap-0.5 rounded-xl text-sm font-medium ${name === active ? 'font-semibold text-brand-dark' : 'text-muted hover:bg-blush'}`
+  }><span className={desktop ? 'grid place-items-center' : `grid h-7 w-12 place-items-center rounded-full ${name === active ? 'bg-blush' : ''}`}><Icon name={icon} size={19}/></span>{name}</button>)
+
+  return <div className="relative mx-auto flex min-h-dvh w-full max-w-[390px] flex-col bg-paper shadow-[0_0_70px_#51222c18] md:max-w-none md:shadow-none">
+    <nav aria-label="Browser controls" className="sticky top-0 z-30 flex items-center gap-1 border-b border-line bg-[#f7eeec] px-2.5 pb-1 pt-[max(4px,env(safe-area-inset-top))] md:px-5">
       <button aria-label="Browser back" disabled={historyIndex === 0} onClick={back} className="grid size-11 shrink-0 place-items-center rounded-full text-brand-dark hover:bg-blush disabled:text-muted/55 disabled:hover:bg-transparent"><Icon name="back" size={17}/></button>
       <button aria-label="Browser forward" disabled={historyIndex >= historyEnd.current} onClick={() => window.history.forward()} className="grid size-11 shrink-0 place-items-center rounded-full text-brand-dark hover:bg-blush disabled:text-muted/55 disabled:hover:bg-transparent"><Icon name="arrow" size={17}/></button>
-      <div className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-sm font-medium text-muted"><Icon name="globe" size={15}/><span>Heartly</span><span aria-hidden="true">·</span><span>Web preview</span></div>
+      <div className="flex min-w-0 flex-1 items-center justify-center gap-2 rounded-full border border-line bg-white px-3 py-1.5 text-sm font-medium text-muted md:mx-auto md:max-w-[460px]"><Icon name="globe" size={15}/><span>Heartly</span><span aria-hidden="true">·</span><span>Web preview</span></div>
+      <div aria-hidden="true" className="hidden w-[92px] shrink-0 md:block"/>
     </nav>
-    <header className="flex min-h-[76px] items-center justify-between gap-2 px-5">
+    <header className="flex min-h-[76px] items-center justify-between gap-2 px-5 md:grid md:grid-cols-[1fr_auto_1fr] md:gap-3 md:border-b md:border-line md:px-8 lg:px-12">
       <div className="flex items-center gap-2.5">{!welcome && page.kind !== 'tab' ? <button aria-label="Go back" onClick={back} className={iconButton}><Icon name="back"/></button> : <span className="grid size-9 place-items-center rounded-[12px] bg-brand text-white"><Icon name="heart" size={19} className="fill-current"/></span>}<span className="text-[26px] leading-none font-bold tracking-[-.045em]">Heartly<span className="text-brand">.</span></span></div>
-      <button onClick={() => setSheet({ kind: 'location' })} className="flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-white px-2.5 text-sm font-semibold text-muted hover:bg-blush"><Icon name="pin" size={15} className="text-brand"/> Bengaluru</button>
+      <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex lg:gap-3">{tabLinks(true)}</nav>
+      <button onClick={() => setSheet({ kind: 'location' })} className="flex min-h-11 items-center gap-1.5 rounded-full border border-line bg-white px-2.5 text-sm font-semibold text-muted hover:bg-blush md:justify-self-end md:px-4"><Icon name="pin" size={15} className="text-brand"/> Bengaluru</button>
     </header>
-    <main ref={main} tabIndex={-1} className={`flex-1 px-5 pb-6 outline-none ${welcome ? 'pt-3' : 'pt-2'}`}>{Content()}</main>
-    <nav aria-label="Main navigation" className="sticky bottom-0 z-20 grid grid-cols-4 border-t border-line bg-paper px-2 pt-1.5 pb-[max(7px,env(safe-area-inset-bottom))]">
-      {tabs.map(({ name, icon }) => <button key={name} onClick={() => tab(name)} aria-current={!welcome && name === active ? 'page' : undefined} className={`flex min-h-[55px] flex-col items-center justify-center gap-0.5 rounded-xl text-sm font-medium ${name === active ? 'font-semibold text-brand-dark' : 'text-muted hover:bg-blush'}`}><span className={`grid h-7 w-12 place-items-center rounded-full ${name === active ? 'bg-blush' : ''}`}><Icon name={icon} size={19}/></span>{name}</button>)}
+    <main ref={main} tabIndex={-1} className={`flex-1 px-5 pb-6 outline-none md:mx-auto md:w-full md:px-10 ${welcome ? 'pt-3 md:flex md:max-w-[1320px] md:items-center md:py-12 lg:px-14' : `pt-2 md:py-10 ${page.kind === 'tab' ? 'md:max-w-[1180px]' : 'md:max-w-[760px]'}`}`}>{Content()}</main>
+    <nav aria-label="Main navigation" className="sticky bottom-0 z-20 grid grid-cols-4 border-t border-line bg-paper px-2 pt-1.5 pb-[max(7px,env(safe-area-inset-bottom))] md:hidden">
+      {tabLinks(false)}
     </nav>
     {sheet && <Modal key={sheet.kind} title={titles[sheet.kind]} close={close}>
       {sheet.kind === 'location' && <><p className="mb-4 text-muted">This mock preview shows causes in and around Bengaluru. No location access is needed.</p><button className={`${primary} w-full`} onClick={() => tab('Discover')}>Explore Bengaluru</button></>}
