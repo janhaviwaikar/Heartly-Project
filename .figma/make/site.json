@@ -1,1 +1,10 @@
-{}
+{
+  "description": "Discover verified local NGOs across India, donate small amounts, book volunteer events, and track the real-world impact of every contribution.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
