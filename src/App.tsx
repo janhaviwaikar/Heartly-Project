@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import Desktop from './Desktop'
 
 const paths: Record<string, ReactNode> = {
   heart: <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/>,
@@ -38,8 +39,9 @@ const tabs = [
   { name: 'Discover', icon: 'compass' }, { name: 'Volunteer', icon: 'people' }, { name: 'Give', icon: 'heart' }, { name: 'Impact', icon: 'chart' },
 ] as const
 type Tab = typeof tabs[number]['name']
-type Receipt = { id: string; ngo: number; amount: number; tip: number; dates: Date[] }
-type Booking = { id: string; ngo: number; size: number; completed: boolean }
+export type Ngo = typeof ngos[number]
+export type Receipt = { id: string; ngo: number; amount: number; tip: number; dates: Date[] }
+export type Booking = { id: string; ngo: number; size: number; completed: boolean; slot?: number }
 type Page = { kind: 'welcome' } | { kind: 'tab'; tab: Tab } | { kind: 'profile' | 'event'; ngo: number } | { kind: 'pass' | 'receipt'; id: string }
 type Sheet = { kind: 'verified' | 'give' | 'pin' | 'success' | 'share' | 'location'; ngo?: number; receipt?: Receipt }
 
@@ -105,6 +107,7 @@ function Tile({ ngo }: { ngo: typeof ngos[number] }) {
 const qrBits = ['111111100101101111111','100000101001001000001','101110101110001011101','101110100100101011101','101110100011101011101','100000101101001000001','111111101010101111111','000000000111000000000','101101110011001001011','100110001100111001101','011011100011001110111','001001001110100011010','110111101001011100100','000000001001001100011','111111101011101100001','100000101110001010101','101110100001101111010','101110101100010010001','101110101011111011110','100000100100101000011','111111101001001101011']
 
 export default function App() {
+  const [desktop, setDesktop] = useState(() => window.matchMedia('(min-width: 768px)').matches)
   const [stack, setStack] = useState<Page[]>([{ kind: 'welcome' }])
   const [historyIndex, setHistoryIndex] = useState(0)
   const historyEnd = useRef(0)
@@ -128,6 +131,13 @@ export default function App() {
   const active = [...stack].reverse().find((item): item is Extract<Page, { kind: 'tab' }> => item.kind === 'tab')?.tab ?? 'Discover'
   const welcome = page.kind === 'welcome'
   useEffect(() => {
+    const media = window.matchMedia('(min-width: 768px)')
+    const change = () => setDesktop(media.matches)
+    media.addEventListener('change', change)
+    return () => media.removeEventListener('change', change)
+  }, [])
+  useEffect(() => {
+    if (desktop) return
     const session = historySession.current
     window.history.replaceState({ ...window.history.state, heartly: { session, index: 0, stack: [{ kind: 'welcome' }] } }, '')
     const restore = (event: PopStateEvent) => {
@@ -139,7 +149,7 @@ export default function App() {
     }
     window.addEventListener('popstate', restore)
     return () => window.removeEventListener('popstate', restore)
-  }, [])
+  }, [desktop])
   useEffect(() => {
     window.scrollTo(0, 0)
     if (page.kind !== 'welcome') main.current?.focus({ preventScroll: true })
@@ -281,6 +291,11 @@ export default function App() {
     ? `flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-sm font-semibold lg:gap-2 lg:px-4 ${!welcome && name === active ? 'bg-blush text-brand-dark' : 'text-muted hover:bg-blush'}`
     : `flex min-h-[55px] flex-col items-center justify-center gap-0.5 rounded-xl text-sm font-medium ${name === active ? 'font-semibold text-brand-dark' : 'text-muted hover:bg-blush'}`
   }><span className={desktop ? 'grid place-items-center' : `grid h-7 w-12 place-items-center rounded-full ${name === active ? 'bg-blush' : ''}`}><Icon name={icon} size={19}/></span>{name}</button>)
+
+  if (desktop) return <Desktop ngos={ngos} receipts={receipts} bookings={bookings}
+    addReceipt={(receipt) => setReceipts((items) => [receipt, ...items])}
+    addBooking={(booking) => setBookings((items) => [...items, booking])}
+    completeBooking={(id) => setBookings((items) => items.map((item) => item.id === id ? { ...item, completed: true } : item))}/>
 
   return <div className="relative mx-auto flex min-h-dvh w-full max-w-[390px] flex-col bg-paper shadow-[0_0_70px_#51222c18] md:max-w-none md:shadow-none">
     <nav aria-label="Browser controls" className="sticky top-0 z-30 flex items-center gap-1 border-b border-line bg-[#f7eeec] px-2.5 pb-1 pt-[max(4px,env(safe-area-inset-top))] md:px-5">

@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 
 @theme {
@@ -11,6 +11,15 @@
   --color-blush: #fbe8eb;
   --color-line: #eddde0;
   --color-honey: #ffe8b6;
+  --font-web: 'Inter', 'Noto Sans Devanagari', sans-serif;
+  --color-web-paper: #faf9f4;
+  --color-web-ink: #172e28;
+  --color-web-muted: #4f635b;
+  --color-web-teal: #146351;
+  --color-web-deep: #0e483b;
+  --color-web-mint: #e4eee4;
+  --color-web-line: #d8e1d8;
+  --color-web-amber: #ffdfa1;
 }
 
 @layer base {
