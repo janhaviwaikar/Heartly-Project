@@ -12,14 +12,18 @@
   --color-line: #eddde0;
   --color-honey: #ffe8b6;
   --font-web: 'Inter', 'Noto Sans Devanagari', sans-serif;
-  --color-web-paper: #faf9f4;
-  --color-web-ink: #172e28;
-  --color-web-muted: #4f635b;
-  --color-web-teal: #146351;
-  --color-web-deep: #0e483b;
-  --color-web-mint: #e4eee4;
-  --color-web-line: #d8e1d8;
-  --color-web-amber: #ffdfa1;
+}
+
+@theme inline {
+  /* Share the mobile palette with the existing desktop utilities. */
+  --color-web-paper: var(--color-paper);
+  --color-web-ink: var(--color-ink);
+  --color-web-muted: var(--color-muted);
+  --color-web-teal: var(--color-brand);
+  --color-web-deep: var(--color-brand-dark);
+  --color-web-mint: var(--color-blush);
+  --color-web-line: var(--color-line);
+  --color-web-amber: var(--color-honey);
 }
 
 @layer base {

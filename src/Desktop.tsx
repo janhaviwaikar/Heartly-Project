@@ -13,7 +13,7 @@ const field = 'min-h-11 w-full rounded-xl border border-web-line bg-white px-3 p
 const eyebrow = 'text-sm font-bold tracking-[.14em] text-web-teal uppercase'
 const link = 'font-semibold text-web-teal underline-offset-4 hover:underline'
 const h2 = 'text-[25px] leading-tight font-bold tracking-tight'
-const category = ['bg-[#eceddb] text-[#465b2d]', 'bg-[#f8ead2] text-[#704719]', 'bg-[#ede7f4] text-[#5c4175]', 'bg-[#deede7] text-[#245d53]']
+const category = ['bg-[#fae5ec] text-[#9d304e]', 'bg-[#fff0d4] text-[#865116]', 'bg-[#eee5fa] text-[#69388e]', 'bg-[#f6dedb] text-[#843e36]']
 const sections = ['Dashboard', 'Events', 'Volunteers', 'Donations', 'Proof']
 const tiers = [['01', 'Registration checked', 'We review registration and confirm the NGO is a real organisation.'], ['02', 'Local team verified', 'We verify the local coordinator and where activities take place.'], ['03', 'Proof added', 'The organisation shares dated updates showing how gifts and time were used.']]
 const money = (n: number) => `₹${n.toLocaleString('en-IN')}`
@@ -50,16 +50,16 @@ function Logo() {
 }
 function Illustration() {
   return <svg aria-hidden="true" viewBox="0 0 520 310" className="block w-full rounded-[26px]">
-    <defs><pattern id="web-art-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0v22" fill="none" stroke="#7eaa98" strokeOpacity=".22"/></pattern></defs>
-    <rect width="520" height="310" rx="26" fill="#dcebe1"/><rect width="520" height="310" rx="26" fill="url(#web-art-grid)"/>
-    <circle cx="263" cy="152" r="109" fill="#f2f5e8"/><circle cx="263" cy="152" r="122" fill="none" stroke="#6b9c87" strokeDasharray="4 6"/>
+    <defs><pattern id="web-art-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0v22" fill="none" stroke="#bf6b80" strokeOpacity=".22"/></pattern></defs>
+    <rect width="520" height="310" rx="26" fill="#f9e3e7"/><rect width="520" height="310" rx="26" fill="url(#web-art-grid)"/>
+    <circle cx="263" cy="152" r="109" fill="#fff2ec"/><circle cx="263" cy="152" r="122" fill="none" stroke="#bb6378" strokeDasharray="4 6"/>
     <path d="M260 124c-20-34-61-27-61 4 0 29 61 60 61 60s61-31 61-60c0-31-41-38-61-4Z" fill="#f8cb6f" stroke="#674b20" strokeWidth="2"/>
     <path d="M214 130q2-13 13-15" fill="none" stroke="#fff2c7" strokeWidth="4" strokeLinecap="round"/>
     <path d="M0 238h113l42-18 32-36c7-8 18-10 28-7l36 12c9 3 12 10 9 16-3 6-9 8-16 7l-27-5-12 11 21 12 52-17c11-4 18 1 21 7 2 6-1 12-6 15l-63 30c-8 4-18 5-27 3l-51-13L0 286Z" fill="#f0ab82" stroke="#713f2f" strokeWidth="2" strokeLinejoin="round"/>
-    <path d="m0 222 121 4 7 42-128 36Z" fill="#19705a"/><path d="m112 228 8 43" stroke="#f3f5e6" strokeWidth="2"/>
+    <path d="m0 222 121 4 7 42-128 36Z" fill="var(--color-brand)"/><path d="m112 228 8 43" stroke="#ffebe8" strokeWidth="2"/>
     <path d="M520 69H407l-42 18-32 36c-7 8-18 10-28 7l-36-12c-9-3-12-10-9-16 3-6 9-8 16-7l27 5 12-11-21-12-52 17c-11 4-18-1-21-7-2-6 1-12 6-15l63-30c8-4 18-5 27-3l51 13 152-16Z" fill="#a9614d" stroke="#673827" strokeWidth="2" strokeLinejoin="round"/>
-    <path d="m520 85-121-4-7-42L520 3Z" fill="#175346"/><path d="m408 79-8-43" stroke="#ecf5e8" strokeWidth="2"/>
-    <g fill="#14715b"><path d="M151 93q3 12 15 15-12 3-15 15-3-12-15-15 12-3 15-15Zm221 80q3 12 15 15-12 3-15 15-3-12-15-15 12-3 15-15Z"/><circle cx="123" cy="153" r="4"/><circle cx="394" cy="154" r="4"/><circle cx="348" cy="230" r="3"/></g>
+    <path d="m520 85-121-4-7-42L520 3Z" fill="var(--color-brand-dark)"/><path d="m408 79-8-43" stroke="#ffebe8" strokeWidth="2"/>
+    <g fill="var(--color-brand)"><path d="M151 93q3 12 15 15-12 3-15 15-3-12-15-15 12-3 15-15Zm221 80q3 12 15 15-12 3-15 15-3-12-15-15 12-3 15-15Z"/><circle cx="123" cy="153" r="4"/><circle cx="394" cy="154" r="4"/><circle cx="348" cy="230" r="3"/></g>
     <path d="M81 74h21m-10-10v20m315 160h21m-10-10v20" stroke="#9e671d" strokeWidth="2" strokeLinecap="round"/>
   </svg>
 }
@@ -150,8 +150,8 @@ function ReceiptShare({ receipt, ngo }: { receipt: Receipt; ngo: Ngo }) {
 
 function MapPanel({ ngos, results, active, select }: { ngos: Ngo[]; results: number[]; active: number; select: (i: number) => void }) {
   const positions = [[73, 32], [66, 72], [32, 27], [85, 59]]
-  return <div className="relative min-h-[420px] overflow-hidden rounded-2xl border border-web-line bg-[#eaf0dc]" aria-label="Illustrated Bengaluru map">
-    <svg viewBox="0 0 440 420" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true"><defs><pattern id="map-blocks" width="49" height="41" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)"><rect width="42" height="34" fill="#f5f2e8" stroke="#d6ddcc"/></pattern></defs><rect width="440" height="420" fill="url(#map-blocks)"/><path d="M0 104 64 116l34-19 46 9 18 38-28 21-62-2-23 19L0 175Z" fill="#aaccce"/><path d="M0 307Q145 224 440 139M166 0q37 109 66 204t93 216M0 51q157 139 440 284" stroke="#e6cd89" strokeWidth="9" fill="none"/><path d="M0 307Q145 224 440 139M166 0q37 109 66 204t93 216M0 51q157 139 440 284" stroke="#fff5db" strokeWidth="5" fill="none"/><path d="M267 33h80v51h-80ZM18 315h77v74H18Z" fill="#c4dcb4"/></svg>
+  return <div className="relative min-h-[420px] overflow-hidden rounded-2xl border border-web-line bg-web-mint" aria-label="Illustrated Bengaluru map">
+    <svg viewBox="0 0 440 420" preserveAspectRatio="none" className="absolute inset-0 size-full" aria-hidden="true"><defs><pattern id="map-blocks" width="49" height="41" patternUnits="userSpaceOnUse" patternTransform="rotate(-16)"><rect width="42" height="34" fill="#fff7ee" stroke="#ebd6db"/></pattern></defs><rect width="440" height="420" fill="url(#map-blocks)"/><path d="M0 104 64 116l34-19 46 9 18 38-28 21-62-2-23 19L0 175Z" fill="#dfccd9"/><path d="M0 307Q145 224 440 139M166 0q37 109 66 204t93 216M0 51q157 139 440 284" stroke="#e6cd89" strokeWidth="9" fill="none"/><path d="M0 307Q145 224 440 139M166 0q37 109 66 204t93 216M0 51q157 139 440 284" stroke="#fff5db" strokeWidth="5" fill="none"/><path d="M267 33h80v51h-80ZM18 315h77v74H18Z" fill="#efd1d5"/></svg>
     {results.map((i) => <button key={i} aria-label={`Show ${ngos[i].name} on map`} aria-pressed={active === i} onClick={() => select(i)} className={`absolute grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border-2 border-white shadow ${active === i ? 'bg-web-deep text-white ring-2 ring-web-teal' : 'bg-web-amber text-web-deep hover:bg-web-mint'}`} style={{ left: `${positions[i][0]}%`, top: `${positions[i][1]}%` }}><Icon name="pin" size={20}/></button>)}
     <div className="absolute inset-x-3 bottom-3 rounded-xl border border-web-line bg-white p-3 font-semibold text-web-deep">{results.includes(active) ? <a href={`#/ngo/${active}`} className={link}>{ngos[active].name} · {ngos[active].area}</a> : 'Select a map pin'}<span className="block font-normal text-web-muted">Illustrative map · not for navigation</span></div>
   </div>
@@ -335,7 +335,7 @@ export default function Desktop({ ngos, receipts, bookings, addReceipt, addBooki
       {page !== 'home' && <nav aria-label="Breadcrumb" className="mb-5"><ol className="flex flex-wrap items-center gap-2 text-web-muted">{crumbs.map(([label, url]) => <li key={url} className="flex items-center gap-2"><a className={`${link} inline-flex min-h-11 items-center`} href={`#/${url}`}>{label}</a><span aria-hidden="true">/</span></li>)}<li aria-current="page" className="font-medium">{currentCrumb[page] ?? 'Page'}</li></ol></nav>}
       {content()}
     </main>
-    <footer className="border-t border-web-line bg-[#eef2e8]"><div className={`${shell} flex flex-wrap items-center justify-between gap-4 py-6`}><div><Logo/><p className="mt-1 text-web-muted">Bengaluru · Mock prototype</p></div><nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5">
+    <footer className="border-t border-web-line bg-web-mint"><div className={`${shell} flex flex-wrap items-center justify-between gap-4 py-6`}><div><Logo/><p className="mt-1 text-web-muted">Bengaluru · Mock prototype</p></div><nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5">
       <button className={`${link} min-h-11`} onClick={() => note('About Handful', 'Handful helps neighbours find verified local causes, give or volunteer, and see the proof. This is a fictional prototype.')}>About</button><a className={`${link} inline-flex min-h-11 items-center`} href="#/verify">How we verify NGOs</a><a className={`${link} inline-flex min-h-11 items-center`} href="#/ngo-dashboard">For NGOs</a><button className={`${link} min-h-11`} onClick={() => note('Privacy', 'This prototype stores changes only for the current session. It has no payment connection or real account services. Share previews hide name and amount by default.')}>Privacy</button><button className={`${link} min-h-11`} onClick={() => note('Contact', 'Handful is a demo, so there is no monitored inbox. For an event, the mock coordinator is shown on the event detail page.')}>Contact</button>
     </nav></div></footer>
     {dialog && <Popup key={dialog.type} title={dialog.type === 'gift' ? 'Make a gift' : dialog.type === 'pass' ? 'Your volunteer pass' : dialog.type === 'signin' ? 'Handful demo account' : dialog.title} close={() => setDialog(null)}>
