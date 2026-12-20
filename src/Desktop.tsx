@@ -1,22 +1,24 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Booking, Ngo, Receipt } from './App'
 import { HeartlyMark, HeartlyWordmark, heartPath } from './HeartlyBrand'
+import DesktopHome, { webCard, webPrimary, tiers } from './DesktopHome'
+import { ForNgos, NeedPage, WorkspaceActions, needItems, useDesktopWorkflows } from './DesktopWorkflows'
 
 type Props = { ngos: Ngo[]; receipts: Receipt[]; bookings: Booking[]; addReceipt: (receipt: Receipt) => void; addBooking: (booking: Booking) => void; completeBooking: (id: string) => void }
-type DialogState = { type: 'gift'; ngo: number } | { type: 'pass'; booking: Booking; slot: number } | { type: 'note'; title: string; text: string } | { type: 'signin' }
-const shell = 'mx-auto w-full max-w-[1200px] px-6 xl:px-0'
+type DialogState = { type: 'gift'; ngo: number } | { type: 'pass'; booking: Booking; slot: number } | { type: 'note'; title: string; text: string } | { type: 'signin' | 'search' }
+const shell = 'mx-auto w-full max-w-[1120px] px-6 xl:px-0'
 const grid = 'grid grid-cols-12 gap-5 lg:gap-6'
-const panel = 'rounded-2xl border border-web-line bg-white'
-const button = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-base leading-tight font-semibold focus-visible:outline-web-teal disabled:cursor-not-allowed disabled:opacity-55'
+const panel = webCard
+const button = 'inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 py-2.5 text-base leading-tight font-semibold focus-visible:outline-web-teal disabled:cursor-not-allowed disabled:opacity-55'
 const solid = `${button} bg-web-teal text-white enabled:hover:bg-web-deep`
 const plain = `${button} border border-web-line bg-white text-web-deep hover:bg-web-mint`
 const field = 'min-h-11 w-full rounded-xl border border-web-line bg-white px-3 py-2 text-base text-web-ink hover:border-web-teal focus:border-web-teal'
 const eyebrow = 'text-sm font-bold tracking-[.14em] text-web-teal uppercase'
 const link = 'font-semibold text-web-teal underline-offset-4 hover:underline'
-const h2 = 'text-[25px] leading-tight font-bold tracking-tight'
+const h2 = 'font-display text-[27px] leading-tight font-semibold tracking-tight'
 const category = ['bg-[#fae5ec] text-[#9d304e]', 'bg-[#fff0d4] text-[#865116]', 'bg-[#eee5fa] text-[#69388e]', 'bg-[#f6dedb] text-[#843e36]']
-const sections = ['Dashboard', 'Events', 'Volunteers', 'Donations', 'Proof']
-const tiers = [['01', 'Registration checked', 'We review registration and confirm the NGO is a real organisation.'], ['02', 'Local team verified', 'We verify the local coordinator and where activities take place.'], ['03', 'Proof added', 'The organisation shares dated updates showing how gifts and time were used.']]
+const sections = ['Dashboard', 'Events', 'Needs', 'Donations', 'Volunteers', 'Partners', 'Proof']
+const discoverTypes = ['Events', 'Causes', 'Needs', 'NGOs']
 const money = (n: number) => `₹${n.toLocaleString('en-IN')}`
 const offsetDay = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return d }
 const date = (d: Date) => new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }).format(d)
@@ -49,26 +51,11 @@ function Icon({ name, size = 20 }: { name: string; size?: number }) {
 function Logo() {
   return <a href="#/home" aria-label="Heartly home" className="inline-flex min-h-11 shrink-0 items-center gap-2.5 rounded-lg text-ink hover:text-brand"><HeartlyMark/><HeartlyWordmark/></a>
 }
-function Illustration() {
-  return <svg aria-hidden="true" viewBox="0 0 520 310" className="block w-full rounded-[26px]">
-    <defs><pattern id="web-art-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0v22" fill="none" stroke="#bf6b80" strokeOpacity=".22"/></pattern></defs>
-    <rect width="520" height="310" rx="26" fill="#f9e3e7"/><rect width="520" height="310" rx="26" fill="url(#web-art-grid)"/>
-    <circle cx="263" cy="152" r="109" fill="#fff2ec"/><circle cx="263" cy="152" r="122" fill="none" stroke="#bb6378" strokeDasharray="4 6"/>
-    <path d="M260 124c-20-34-61-27-61 4 0 29 61 60 61 60s61-31 61-60c0-31-41-38-61-4Z" fill="#f8cb6f" stroke="#674b20" strokeWidth="2"/>
-    <path d="M214 130q2-13 13-15" fill="none" stroke="#fff2c7" strokeWidth="4" strokeLinecap="round"/>
-    <path d="M0 238h113l42-18 32-36c7-8 18-10 28-7l36 12c9 3 12 10 9 16-3 6-9 8-16 7l-27-5-12 11 21 12 52-17c11-4 18 1 21 7 2 6-1 12-6 15l-63 30c-8 4-18 5-27 3l-51-13L0 286Z" fill="#f0ab82" stroke="#713f2f" strokeWidth="2" strokeLinejoin="round"/>
-    <path d="m0 222 121 4 7 42-128 36Z" fill="var(--color-brand)"/><path d="m112 228 8 43" stroke="#ffebe8" strokeWidth="2"/>
-    <path d="M520 69H407l-42 18-32 36c-7 8-18 10-28 7l-36-12c-9-3-12-10-9-16 3-6 9-8 16-7l27 5 12-11-21-12-52 17c-11 4-18-1-21-7-2-6 1-12 6-15l63-30c8-4 18-5 27-3l51 13 152-16Z" fill="#a9614d" stroke="#673827" strokeWidth="2" strokeLinejoin="round"/>
-    <path d="m520 85-121-4-7-42L520 3Z" fill="var(--color-brand-dark)"/><path d="m408 79-8-43" stroke="#ffebe8" strokeWidth="2"/>
-    <g fill="var(--color-brand)"><path d="M151 93q3 12 15 15-12 3-15 15-3-12-15-15 12-3 15-15Zm221 80q3 12 15 15-12 3-15 15-3-12-15-15 12-3 15-15Z"/><circle cx="123" cy="153" r="4"/><circle cx="394" cy="154" r="4"/><circle cx="348" cy="230" r="3"/></g>
-    <path d="M81 74h21m-10-10v20m315 160h21m-10-10v20" stroke="#9e671d" strokeWidth="2" strokeLinecap="round"/>
-  </svg>
-}
 function Photo({ ngo, index, className = '' }: { ngo: Ngo; index: number; className?: string }) {
   return <div className={`relative grid h-28 place-content-center overflow-hidden ${category[index]} ${className}`}><svg aria-hidden="true" viewBox="0 0 280 112" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full opacity-25"><path d="M-10 107 74 41l35 26 57-50 124 90M-10 125 74 59l35 26 57-50 124 90" fill="none" stroke="currentColor"/><circle cx="215" cy="27" r="13" fill="none" stroke="currentColor"/></svg><span className="relative grid size-12 place-items-center rounded-2xl bg-white/75"><Icon name={ngo.icon} size={25}/></span></div>
 }
 function Title({ kicker, title, text }: { kicker: string; title: string; text?: string }) {
-  return <div className="mb-7"><p className={eyebrow}>{kicker}</p><h1 className="mt-2 text-[clamp(2rem,4.2vw,3.25rem)] leading-[1.06] font-extrabold tracking-[-.055em]">{title}</h1>{text && <p className="mt-3 max-w-[62ch] text-lg text-web-muted">{text}</p>}</div>
+  return <div className="mb-7"><p className={eyebrow}>{kicker}</p><h1 className="mt-2 font-display text-[clamp(2rem,4.2vw,3.25rem)] leading-[1.06] font-semibold tracking-[-.045em]">{title}</h1>{text && <p className="mt-3 max-w-[62ch] text-lg text-web-ink">{text}</p>}</div>
 }
 function Popup({ title, close, children }: { title: string; close: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
@@ -84,13 +71,16 @@ function save(filename: string, content: string, type: string) {
 }
 function pdf(receipt: Receipt, ngo: Ngo) {
   const rows = ['Heartly - Impact receipt', `Receipt: ${receipt.id}`, `NGO: ${ngo.name}`, `Gift: INR ${receipt.amount}  |  Tip: INR ${receipt.tip}`, ...['Received', 'Pooled', 'Used', 'Proof added'].map((s, i) => `${s}: ${receipt.dates[i] ? date(receipt.dates[i]) : 'Pending'}`), 'Demo receipt - no money was transferred.']
+  savePdf(`${receipt.id}.pdf`, rows)
+}
+function savePdf(filename: string, rows: string[]) {
   const stream = `BT /F1 15 Tf 54 780 Td 25 TL ${rows.map((s, i) => `${i ? 'T* ' : ''}(${safePdf(s)}) Tj`).join('\n')} ET`
   const objects = ['<< /Type /Catalog /Pages 2 0 R >>', '<< /Type /Pages /Kids [3 0 R] /Count 1 >>', '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>', '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>', `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`]
   let file = '%PDF-1.4\n'; const offsets = [0]
   objects.forEach((body, i) => { offsets.push(file.length); file += `${i + 1} 0 obj\n${body}\nendobj\n` })
   const start = file.length
   file += `xref\n0 ${offsets.length}\n0000000000 65535 f \n${offsets.slice(1).map((n) => `${String(n).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\nstartxref\n${start}\n%%EOF\n`
-  save(`${receipt.id}.pdf`, file, 'application/pdf')
+  save(filename, file, 'application/pdf')
 }
 
 function Gift({ initial, ngos, add, onReceipt }: { initial: number; ngos: Ngo[]; add: Props['addReceipt']; onReceipt: (id: string) => void }) {
@@ -107,10 +97,10 @@ function Gift({ initial, ngos, add, onReceipt }: { initial: number; ngos: Ngo[];
     const receipt = { id: `HF-${Date.now()}`, ngo, amount, tip: tip ? 5 : 0, dates: [new Date()] }
     add(receipt); setResult(receipt); setStage(2)
   }
-  if (stage === 2 && result) return <div><div className="mb-4 rounded-2xl bg-web-mint p-4"><p className="flex items-center gap-2 text-lg font-bold"><Icon name="check"/> Gift received</p><p className="mt-2">{money(result.amount)} for {ngos[result.ngo].name}. No money was transferred.</p></div><button className={`${solid} w-full`} onClick={() => onReceipt(result.id)}>View impact receipt <Icon name="arrow"/></button></div>
+  if (stage === 2 && result) return <div><div className="mb-4 rounded-2xl bg-[#e8f1e8] p-4 text-[#375f40]"><p className="flex items-center gap-2 text-lg font-bold"><Icon name="check"/> Gift received</p><p className="mt-2">{money(result.amount)} for {ngos[result.ngo].name}. No money was transferred.</p></div><button className={`${solid} w-full`} onClick={() => onReceipt(result.id)}>View impact receipt <Icon name="arrow"/></button></div>
   if (stage === 1) return <div className="space-y-4">
     <p className="text-web-muted">{money(amount + (tip ? 5 : 0))} total · {ngos[ngo].name}</p>
-    {upi === 'Scan QR' ? <div className="rounded-2xl bg-web-mint p-4 text-center"><img src="/heartly-demo-qr.svg" alt="Scannable QR containing a demo-only message" className="mx-auto size-36"/><p className="mt-2">This code contains demo text only. It cannot move money.</p></div> : <p className="rounded-2xl bg-web-mint p-4">This simulates approval in {upi}. No app will open and no PIN is needed.</p>}
+    {upi === 'Scan QR' ? <div className="rounded-2xl bg-web-mint p-4 text-center"><img src={`${import.meta.env.BASE_URL}heartly-demo-qr.svg`} alt="Scannable QR containing a demo-only message" className="mx-auto size-36"/><p className="mt-2">This code contains demo text only. It cannot move money.</p></div> : <p className="rounded-2xl bg-web-mint p-4">This simulates approval in {upi}. No app will open and no PIN is needed.</p>}
     <button className={`${solid} w-full`} onClick={confirm}>Simulate successful payment</button><button className={`${plain} w-full`} onClick={() => setStage(0)}>Back to gift options</button>
   </div>
   return <div className="space-y-4">
@@ -175,8 +165,10 @@ export default function Desktop({ ngos, receipts, bookings, addReceipt, addBooki
   const [ledgerSort, setLedgerSort] = useState('newest')
   const [ledgerPage, setLedgerPage] = useState(1)
   const [proofDone, setProofDone] = useState<string[]>([])
+  const work = useDesktopWorkflows()
   const main = useRef<HTMLElement>(null)
   const [page, key] = route.split('/')
+  const discoverType = discoverTypes.find(item => item.toLowerCase() === key) ?? 'Causes'
   const index = Number(key)
   const allReceipts = [...receipts, ...sampleReceipts]
   const gift = (ngo = 0) => setDialog({ type: 'gift', ngo })
@@ -196,15 +188,19 @@ export default function Desktop({ ngos, receipts, bookings, addReceipt, addBooki
     window.addEventListener('hashchange', read)
     return () => { document.title = previous; window.removeEventListener('hashchange', read) }
   }, [])
-  useEffect(() => { window.scrollTo(0, 0); if (route !== 'home') main.current?.focus({ preventScroll: true }) }, [route])
-  const active = ['ngo', 'discover', 'verify'].includes(page) ? 'discover' : ['event', 'volunteer'].includes(page) ? 'volunteer' : ['impact', 'receipt'].includes(page) ? 'impact' : ''
+  useEffect(() => {
+    if (page === 'home' && key) document.getElementById(key)?.scrollIntoView()
+    else window.scrollTo(0, 0)
+    if (page !== 'home') main.current?.focus({ preventScroll: true })
+  }, [page, key])
+  const active = ['ngo', 'discover', 'verify', 'need', 'event', 'volunteer'].includes(page) ? 'discover' : ['impact', 'receipt'].includes(page) ? 'impact' : ['for-ngos','ngo-dashboard'].includes(page) ? 'for-ngos' : key ? `home/${key}` : ''
   const selectFilter = (name: 'distance' | 'cause' | 'mode' | 'date' | 'effort', value: string) => setFilters({ ...filters, [name]: value })
   const result = ngos.map((n, i) => ({ n, i })).filter(({ n, i }) =>
-    (!query || `${n.name} ${n.area} ${n.category} ${n.event}`.toLowerCase().includes(query.toLowerCase())) &&
+    (!query || `${n.name} ${n.area} ${n.category} ${n.event} ${needItems[i]}`.toLowerCase().includes(query.toLowerCase())) &&
     (!filters.distance || parseFloat(n.distance) <= Number(filters.distance)) &&
     (!filters.cause || n.category === filters.cause) &&
-    (!filters.mode || (filters.mode === 'time' ? free(i, 0) + free(i, 1) > 0 : n.gifts.length > 0)) &&
-    (!filters.date || dateInput(offsetDay(n.days)) === filters.date) &&
+    (!filters.mode || (filters.mode === 'time' ? free(i, 0) + free(i, 1) > 0 : filters.mode === 'resources' ? !!needItems[i] : n.gifts.length > 0)) &&
+    (!filters.date || dateInput(offsetDay(n.days + (discoverType === 'Needs' ? 3 : 0))) === filters.date) &&
     (!filters.effort || n.effort === filters.effort) &&
     (!filters.group || Math.max(free(i, 0), free(i, 1)) >= 5)
   ).sort((a, b) => sort === 'name' ? a.n.name.localeCompare(b.n.name) : sort === 'soon' ? a.n.days - b.n.days : parseFloat(a.n.distance) - parseFloat(b.n.distance))
@@ -213,7 +209,9 @@ export default function Desktop({ ngos, receipts, bookings, addReceipt, addBooki
   const current = Math.min(ledgerPage, pages)
 
   const stat = (label: string, value: ReactNode) => <div key={label} className={`${panel} p-5`}><p className="text-web-muted">{label}</p><p className="mt-2 text-[32px] leading-tight font-extrabold tracking-tight text-web-deep">{value}</p></div>
-  const badge = <span className="inline-flex items-center gap-1.5 rounded-full bg-web-mint px-2.5 py-1 text-sm font-semibold text-web-deep"><Icon name="shield" size={15}/> Verified</span>
+  const badge = <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f1e8] px-2.5 py-1 text-sm font-semibold text-[#375f40]"><Icon name="shield" size={15}/> Verified</span>
+  const resultTitle = (i: number) => discoverType === 'Events' ? ngos[i].event : discoverType === 'Needs' ? needItems[i] : ngos[i].name
+  const resultAction = (i: number) => discoverType === 'Events' ? `#/event/${i}` : discoverType === 'Needs' ? `#/need/${i}` : `#/ngo/${i}`
   const proof = (i: number, item = 0) => {
     const published = date(offsetDay(-2 - i - item * 3))
     const preview = <><Photo ngo={ngos[i]} index={i}/><div className="p-4"><p className="mb-1 text-sm font-semibold text-web-teal">{ngos[i].name} · {published}</p><h3 className="font-bold group-hover:text-web-teal">{ngos[i].proof[item]}</h3></div></>
@@ -224,46 +222,31 @@ export default function Desktop({ ngos, receipts, bookings, addReceipt, addBooki
     {([
       ['distance', 'Distance', [['', 'Any distance'], ['2', 'Within 2 km'], ['3', 'Within 3 km'], ['5', 'Within 5 km']]],
       ['cause', 'Cause', [['', 'All causes'], ...ngos.map((n) => [n.category, n.category])]],
-      ['mode', 'Time or money', [['', 'Either'], ['time', 'Volunteer time'], ['money', 'Give money']]],
+      ['mode', 'Type', [['', 'Any type'], ['time', 'Volunteer time'], ['money', 'Give money'], ['resources', 'Offer resources']]],
       ['effort', 'Effort', [['', 'Any effort'], ['2 hrs', '2 hours'], ['₹5+', '₹5+']]],
     ] as const).map(([name, label, options]) => <label key={name} className="block font-semibold">{label}<select className={`${field} mt-1`} value={filters[name]} onChange={(e) => selectFilter(name, e.target.value)}>{options.map(([value, display]) => <option key={value} value={value}>{display}</option>)}</select></label>)}
     <label className="block font-semibold">Event date<input className={`${field} mt-1`} type="date" value={filters.date} onChange={(e) => selectFilter('date', e.target.value)}/></label>
     <label className="flex min-h-11 items-center gap-2"><input type="checkbox" className="size-5 accent-web-teal" checked={filters.group} onChange={(e) => setFilters({ ...filters, group: e.target.checked })}/> Group-friendly (5 spots)</label>
     <button className={`${plain} w-full`} onClick={() => { setFilters({ distance: '', cause: '', mode: '', date: '', effort: '', group: false }); setQuery(''); setSearch('') }}>Clear filters</button>
   </div>
-  const verify = <section className="rounded-[24px] border border-web-line bg-web-mint p-6 lg:p-8"><p className={eyebrow}>Built on trust</p><h2 className={`${h2} mt-2`}>{t('Know who you’re helping.', 'जानें कि आप किसकी मदद कर रहे हैं।')}</h2><p className="mt-2 max-w-[66ch] text-web-muted">Verification is a set of checks, not a promise that every cause is the same. Here’s what each tier means.</p><div className="mt-5 grid grid-cols-3 gap-4">{tiers.map(([n, title, text]) => <div key={n} className="rounded-2xl border border-web-line bg-white p-4"><p className="mb-2 text-sm font-bold text-web-teal">TIER {n}</p><h3 className="font-bold">{title}</h3><p className="mt-1 text-web-muted">{text}</p></div>)}</div></section>
+  const verify = <section className="rounded-[24px] border border-web-line bg-web-mint p-6 lg:p-8"><p className={eyebrow}>Built on trust</p><h2 className={`${h2} mt-2`}>{t('Know who you’re helping.', 'जानें कि आप किसकी मदद कर रहे हैं।')}</h2><div className="mt-5 grid grid-cols-3 gap-4">{tiers.map(([title, text], i) => <div key={title} className="rounded-2xl border border-web-line bg-white p-4"><p className="mb-2 text-sm font-bold text-web-teal">TIER 0{i+1}</p><h3 className="font-bold">{title}</h3><p className="mt-1">{text}</p></div>)}</div></section>
 
   function content() {
-    if (page === 'home') return <>
-      <section className={`${grid} items-center pt-8 pb-12 lg:pt-12 lg:pb-15`}>
-        <div className="col-span-7 min-w-0"><span className="inline-flex items-center gap-2 rounded-full bg-web-mint px-3 py-1.5 text-sm font-bold text-web-deep"><Icon name="pin" size={16}/> {t('Bengaluru, India', 'बेंगलुरु, भारत')}</span>
-          <h1 className="mt-5 text-[clamp(2.25rem,4.95vw,4.15rem)] leading-[1.035] font-extrabold tracking-[-.063em]">{t('Give ₹5.', '₹5 दें।')}<br/>{t('Show up for 2 hours.', 'दो घंटे साथ दें।')}<br/><span className="text-web-teal">{t('See what happened.', 'देखें क्या बदला।')}</span></h1>
-          <p className="mt-5 max-w-[47ch] text-lg leading-relaxed text-web-muted">{t('Find a verified cause near you. Give a little, lend a hand, and see the good you helped make possible.', 'अपने पास एक सत्यापित संस्था खोजें। थोड़ा दान दें, मदद करें और उसका असर देखें।')}</p>
-          <div className="mt-6 flex flex-wrap gap-3"><a className={solid} href="#/discover">{t('Explore near you', 'पास में खोजें')} <Icon name="arrow" size={18}/></a><a className={plain} href="#/ngo-dashboard">{t("I'm an NGO", 'मैं एक संस्था हूँ')}</a></div>
-        </div>
-        <figure className="col-span-5 self-center"><Illustration/><figcaption className="mt-3 flex items-center justify-center gap-2 text-base text-web-muted"><Icon name="heart" size={16}/> {t('Small acts. Real impact.', 'छोटे काम। असली असर।')}</figcaption></figure>
-      </section>
-      <section className="border-t border-web-line pt-7 pb-10"><div className="mb-4 flex items-end justify-between gap-3"><div><p className={eyebrow}>{t('Start here', 'यहाँ से शुरू करें')}</p><h2 className={`${h2} mt-1`}>{t('How it works', 'यह कैसे काम करता है')}</h2></div></div>
-        <div className="grid grid-cols-3 gap-4 lg:gap-5">{[
-          ['search', t('Find a verified cause', 'सत्यापित संस्था खोजें'), 'Start with causes doing real work in your neighbourhood.', 'discover'],
-          ['hand', t('Give or volunteer', 'दान दें या समय दें'), 'Give from ₹5 or join a two-hour local event.', 'volunteer'],
-          ['photo', t('See the proof', 'सबूत देखें'), 'Follow a dated receipt to see where your gift went.', 'impact'],
-        ].map(([icon, title, text, url], i) => <a key={url} href={`#/${url}`} className={`${panel} flex flex-col gap-3 p-4 hover:border-web-teal hover:bg-web-mint lg:p-5`}><div className="flex justify-between"><span className="grid size-10 place-items-center rounded-xl bg-web-mint text-web-deep"><Icon name={icon}/></span><span className="text-sm font-bold text-web-teal">0{i + 1}</span></div><div><h3 className="text-lg font-bold">{title}</h3><p className="mt-1 text-web-muted">{text}</p></div></a>)}</div>
-      </section>
-      <section className="pb-10"><div className="mb-4 flex items-end justify-between gap-3"><div><p className={eyebrow}>From the neighbourhood</p><h2 className={`${h2} mt-1`}>{t('Proof just added', 'नए सबूत')}</h2></div><a className={link} href="#/impact">View impact ledger</a></div><div className="grid grid-cols-3 gap-4 lg:gap-5">{[0, 1, 3].map((i) => <div key={i}>{proof(i)}</div>)}</div></section>
-      <div className="pb-12">{verify}</div>
-    </>
+    if (page === 'home') return <DesktopHome ngos={ngos} Icon={Icon} hi={hi} receipt="HL-1001" eventDate={i => date(offsetDay(ngos[i].days))} slots={i => free(i,0) + free(i,1)}/>
+    if (page === 'for-ngos') return <ForNgos view={key} state={work}/>
+    if (page === 'need' && ngos[index]) return <NeedPage key={index} ngo={ngos[index]} index={index} state={work} deadline={date(offsetDay(ngos[index].days + 3))}/>
     if (page === 'verify') return <><Title kicker="Transparency" title="How we verify NGOs" text="All organisations and proof in this prototype are fictional. These tiers show how Heartly would present its checks."/>{verify}</>
     if (page === 'discover') return <><Title kicker="Bengaluru · Local causes" title={t('Discover near you', 'पास में खोजें')} text="Find a verified NGO, make a small gift, or show up for a local event."/>
-      <div className="grid gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
+      <nav aria-label="Discover types" className="mb-5 flex flex-wrap gap-2">{discoverTypes.map(item => <a key={item} aria-current={item === discoverType ? 'page' : undefined} className={item === discoverType ? solid : plain} href={`#/discover/${item.toLowerCase()}`}>{item}</a>)}</nav>
+      <div className="grid gap-5 lg:grid-cols-[232px_minmax(0,1fr)]">
         <aside className={`${panel} ${filterOpen ? 'block' : 'hidden'} p-5 lg:block lg:self-start`} id="web-filters"><h2 className="mb-4 text-xl font-bold">Filters</h2>{filterControl}</aside>
         <section className="min-w-0">
           <div className="mb-4 flex flex-wrap items-center gap-2"><button className={`${plain} lg:hidden`} aria-expanded={filterOpen} aria-controls="web-filters" onClick={() => setFilterOpen(!filterOpen)}>{filterOpen ? 'Hide filters' : 'Filters'}</button><p className="mr-auto font-semibold" aria-live="polite">{result.length} {result.length === 1 ? 'result' : 'results'}{query ? ` for “${query}”` : ''}</p>
             <label className="flex items-center gap-2">Sort <select className={field} value={sort} onChange={(e) => setSort(e.target.value)}><option value="nearest">Nearest</option><option value="soon">Soonest event</option><option value="name">Name A–Z</option></select></label>
             <div className="inline-flex gap-1 rounded-xl border border-web-line bg-white p-1"><button className={map ? button : solid} aria-pressed={!map} onClick={() => setMap(false)}>List</button><button className={map ? solid : button} aria-pressed={map} onClick={() => setMap(true)}>Map</button></div>
           </div>
-          {map ? <div className="grid grid-cols-2 gap-4"><div className="max-h-[420px] space-y-2 overflow-y-auto p-0.5 pr-2" aria-label="Map results">{result.map(({ n, i }) => <article className={`${panel} p-3 ${mapActive === i ? 'border-web-teal!' : ''}`} key={i}><button className="block w-full rounded text-left font-bold hover:text-web-teal" onClick={() => setMapActive(i)}>{n.name}</button><p className="text-web-muted">{n.area} · {n.distance}</p><a className={`${link} inline-flex min-h-11 items-center`} href={`#/ngo/${i}`}>View NGO</a></article>)}{!result.length && <p>No matches. Try changing the filters.</p>}</div><MapPanel ngos={ngos} results={result.map(({ i }) => i)} active={mapActive} select={setMapActive}/></div> :
-          result.length ? <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">{result.map(({ n, i }) => <article key={n.name} className={`${panel} flex min-w-0 flex-col overflow-hidden hover:border-web-teal focus-within:border-web-teal`}><a href={`#/ngo/${i}`} className="block"><Photo ngo={n} index={i}/><div className="p-3.5 pb-1"><span className="mb-1 block text-sm font-semibold text-web-teal">{n.category}</span><h2 className="text-lg leading-tight font-bold hover:text-web-teal">{n.name}</h2></div></a><div className="flex flex-1 flex-col px-3.5 pb-3.5"><p className="my-2 text-web-muted">{n.area} · {n.distance}</p><div className="mb-3 flex flex-wrap items-center gap-2">{badge}<span className="rounded-full bg-web-amber px-2 py-1 text-sm font-semibold">{n.effort}</span></div><div className="mt-auto flex flex-wrap gap-2"><button className={solid} onClick={() => gift(i)}>Give ₹5</button><a className={plain} href={`#/event/${i}`}>Events</a></div></div></article>)}</div> : <div className={`${panel} p-6`}>No matches. Try changing the filters or search terms.</div>}
+          {map ? <div className="grid grid-cols-2 gap-4"><div className="max-h-[420px] space-y-2 overflow-y-auto p-0.5 pr-2" aria-label="Map results">{result.map(({ n, i }) => <article className={`${panel} p-3 ${mapActive === i ? 'border-web-teal!' : ''}`} key={i}><button className="block min-h-11 w-full rounded text-left font-bold hover:text-web-teal" onClick={() => setMapActive(i)}>{resultTitle(i)}</button><p>{n.area} · {n.distance}</p><a className={`${link} inline-flex min-h-11 items-center`} href={resultAction(i)}>View details</a></article>)}{!result.length && <p>No matches. Try changing the filters.</p>}</div><MapPanel ngos={ngos} results={result.map(({ i }) => i)} active={mapActive} select={setMapActive}/></div> :
+          result.length ? <div className="grid grid-cols-2 gap-4 xl:grid-cols-3">{result.map(({ n, i }) => <article key={n.name} className={`${panel} flex min-w-0 flex-col overflow-hidden hover:border-web-teal focus-within:border-web-teal`}><a href={`#/ngo/${i}`} className="block"><Photo ngo={n} index={i}/><div className="p-3.5 pb-1"><span className="mb-1 block text-sm font-semibold text-web-teal">{n.category} · {n.name}</span><h2 className="font-display text-xl leading-tight font-semibold hover:text-web-teal">{resultTitle(i)}</h2></div></a><div className="flex flex-1 flex-col px-3.5 pb-3.5"><p className="my-2">{n.area} · {n.distance}</p><div className="mb-3 flex flex-wrap items-center gap-2">{badge}<span className="rounded-full bg-web-amber px-2 py-1 text-sm font-semibold">{discoverType === 'Events' ? '2 hrs' : discoverType === 'Needs' ? 'Resources' : n.effort}</span></div><div className="mt-auto flex flex-wrap gap-2"><a className={plain} href={`#/ngo/${i}`}>View NGO</a>{discoverType === 'Causes' ? <button className={solid} onClick={() => gift(i)}>Give ₹5</button> : discoverType !== 'NGOs' && <a className={solid} href={resultAction(i)}>{discoverType === 'Events' ? 'Join' : 'Offer help'}</a>}</div></div></article>)}</div> : <div className={`${panel} p-6`}>No matches. Try changing the filters or search terms.</div>}
         </section>
       </div>
     </>
@@ -276,9 +259,10 @@ export default function Desktop({ ngos, receipts, bookings, addReceipt, addBooki
         <div className="col-span-8 space-y-7"><div><div className={`mb-4 grid size-16 place-items-center rounded-2xl ${category[index]}`}><Icon name={n.icon} size={32}/></div><Title kicker={`${n.category} · ${n.area}`} title={n.name} text={n.description}/><a href="#/verify" className="inline-flex min-h-11 items-center rounded-full hover:ring-2 hover:ring-web-teal">{badge}</a></div>
           <section><h2 className={`${h2} mb-3`}>Recent proof</h2><div className="grid grid-cols-3 gap-3">{n.proof.map((item, i) => <div key={item}>{proof(index, i)}</div>)}</div></section>
           <section id="ngo-events" className="scroll-mt-36"><h2 className={`${h2} mb-3`}>Upcoming events</h2>{eventCard(index)}</section>
+          <section className={`${panel} p-5`}><h2 className={h2}>Resource needs</h2><a className={`${link} inline-flex min-h-11 items-center gap-2`} href={`#/need/${index}`}>{needItems[index]} <Icon name="arrow" size={16}/></a></section>
           <section className={`${panel} p-5`}><h2 className={`${h2} mb-2`}>Registration details</h2><dl className="grid grid-cols-2 gap-2"><dt>Registration reference</dt><dd className="font-semibold">DEMO-KA-00{index + 1}</dd><dt>Registered location</dt><dd className="font-semibold">Bengaluru, Karnataka</dd></dl><p className="mt-2 text-web-muted">Sample registration details for this prototype.</p></section>
         </div>
-        <aside className={`${panel} col-span-4 self-start p-5 lg:sticky lg:top-24`}><h2 className={h2}>What your gift does</h2><dl className="my-3 divide-y divide-web-line">{n.gifts.map((item, i) => <div key={item} className="flex gap-3 py-3"><dt className="w-12 shrink-0 font-bold text-web-teal">{money([5, 50, 500][i])}</dt><dd>{item}</dd></div>)}</dl><button className={`${solid} mb-2 w-full`} onClick={() => gift(index)}>Give ₹5</button><button className={`${plain} w-full`} onClick={() => document.getElementById('ngo-events')?.scrollIntoView()}>See events</button></aside>
+        <aside className={`${panel} col-span-4 self-start p-5 lg:sticky lg:top-24`}><h2 className={h2}>What your gift does</h2><dl className="my-3 divide-y divide-web-line">{n.gifts.map((item, i) => <div key={item} className="flex gap-3 py-3"><dt className="w-12 shrink-0 font-bold text-web-teal">{money([5, 50, 500][i])}</dt><dd>{item}</dd></div>)}</dl><button className={`${solid} mb-2 w-full`} onClick={() => gift(index)}>Give ₹5</button><a className={`${plain} mb-2 w-full`} href={`#/event/${index}`}>Volunteer</a><a className={`${plain} w-full`} href={`#/need/${index}`}>Offer help</a></aside>
       </div>
     }
     if (page === 'event' && ngos[index]) {
@@ -288,7 +272,7 @@ export default function Desktop({ ngos, receipts, bookings, addReceipt, addBooki
     if (page === 'receipt') {
       const r = allReceipts.find((item) => item.id === key)
       if (r) return <><Title kicker={`Impact receipt · ${r.id}`} title={`${money(r.amount)} to ${ngos[r.ngo].name}`} text={`Received ${date(r.dates[0])} · Demo gift`}/><div className={grid}>
-        <section className={`${panel} col-span-7 self-start p-6`}><h2 className={h2}>Receipt details</h2><p className="my-3 text-web-muted">Gift {money(r.amount)} · Platform tip {money(r.tip)} · Payment fee ₹0</p><h3 className="mt-5 mb-3 text-lg font-bold">Where your gift went</h3><ol className="mb-5 divide-y divide-web-line">{['Received', 'Pooled', 'Used', 'Proof added'].map((item, i) => <li key={item} className="flex items-center justify-between gap-3 py-3"><span className="inline-flex items-center gap-2 font-semibold"><span className={`grid size-8 place-items-center rounded-full ${r.dates[i] ? 'bg-web-teal text-white' : 'bg-web-mint'}`}>{r.dates[i] ? <Icon name="check" size={16}/> : '·'}</span>{item}</span><span className="text-web-muted">{r.dates[i] ? date(r.dates[i]) : 'Pending'}</span></li>)}</ol><button className={solid} onClick={() => pdf(r, ngos[r.ngo])}><Icon name="download"/> Download PDF</button></section>
+        <section className={`${panel} col-span-7 self-start p-6`}><h2 className={h2}>Receipt details</h2><p className="my-3">Gift {money(r.amount)} · Platform tip {money(r.tip)} · Payment fee ₹0</p><h3 className="mt-5 mb-3 text-lg font-bold">Where your gift went</h3><ol className="mb-5 divide-y divide-web-line">{['Received', 'Pooled', 'Used', 'Proof added'].map((item, i) => <li key={item} className="flex items-center justify-between gap-3 py-3"><span className="inline-flex items-center gap-2 font-semibold"><span className={`grid size-8 place-items-center rounded-full ${r.dates[i] ? 'bg-[#e8f1e8] text-[#375f40]' : 'bg-honey text-[#704514]'}`}>{r.dates[i] ? <Icon name={i === 3 ? 'heart' : 'check'} size={16}/> : '·'}</span>{item}</span><span className={r.dates[i] ? 'text-web-ink' : 'font-semibold text-[#704514]'}>{r.dates[i] ? date(r.dates[i]) : 'Pending'}</span></li>)}</ol><button className={solid} onClick={() => pdf(r, ngos[r.ngo])}><Icon name="download"/> Download PDF</button></section>
         <div className="col-span-5 space-y-4"><figure className={`${panel} overflow-hidden`}><Photo ngo={ngos[r.ngo]} index={r.ngo}/><figcaption className="p-4"><p className="font-bold">Proof photo placeholder</p><p className="text-web-muted">{r.dates[3] ? ngos[r.ngo].proof[0] : 'The NGO hasn’t added proof yet.'}</p></figcaption></figure><ReceiptShare key={r.id} receipt={r} ngo={ngos[r.ngo]}/></div>
       </div></>
     }
@@ -305,9 +289,10 @@ export default function Desktop({ ngos, receipts, bookings, addReceipt, addBooki
       return <div className={grid}><aside className={`${panel} col-span-3 self-start p-3`}><h2 className="px-3 py-2 font-bold">NGO workspace</h2><nav aria-label="NGO dashboard sections" className="grid gap-1">{sections.map((s) => <a key={s} href={`#/ngo-dashboard/${s.toLowerCase()}`} aria-current={tab === s ? 'page' : undefined} className={`flex min-h-11 items-center rounded-xl px-3 font-semibold hover:bg-web-mint ${tab === s ? 'bg-web-mint text-web-deep' : 'text-web-muted'}`}>{s}</a>)}</nav></aside>
         <section className="col-span-9 min-w-0"><Title kicker="NGO portal · Demo workspace" title={tab === 'Dashboard' ? 'NGO dashboard' : tab} text="A sample workspace for local events, donations, and proof updates."/>
           {tab === 'Dashboard' && <div className="mb-6 grid grid-cols-3 gap-3">{stat('Upcoming events', ngos.length)}{stat('Volunteer places booked', bookings.reduce((sum, b) => sum + b.size, 0))}{stat('Proof due', tasks.length - proofDone.length)}</div>}
+          <WorkspaceActions key={tab} tab={tab} state={work} ngos={ngos} bookings={bookings} receipts={allReceipts} complete={completeBooking}/>
           {['Dashboard', 'Events'].includes(tab) && <section className="mb-6"><h2 className={`${h2} mb-3`}>Upcoming events</h2>{eventTable}</section>}
           {['Dashboard', 'Proof'].includes(tab) && <section><h2 className={`${h2} mb-3`}>Proof due</h2>{taskList}</section>}
-          {tab === 'Volunteers' && <div className={`${panel} p-4`}>{bookings.length ? <ul className="divide-y divide-web-line">{bookings.map((b) => <li className="py-3" key={b.id}>{ngos[b.ngo].event} · {b.size} booked · {b.completed ? 'Completed' : 'Upcoming'}</li>)}</ul> : <p>No volunteers booked in this session.</p>}<a className={`${link} mt-2 inline-flex min-h-11 items-center`} href="#/volunteer">Browse volunteer events</a></div>}
+          {tab === 'Volunteers' && <a className={plain} href="#/volunteer">Browse volunteer events</a>}
           {tab === 'Donations' && <div className="space-y-3">{stat('Total demo donations', money(allReceipts.reduce((sum, r) => sum + r.amount, 0)))}<a className={plain} href="#/impact">View donation ledger</a></div>}
         </section></div>
     }
@@ -318,18 +303,18 @@ export default function Desktop({ ngos, receipts, bookings, addReceipt, addBooki
   if (page === 'ngo' || page === 'verify') crumbs.push(['Discover', 'discover'])
   if (page === 'event') crumbs.push(['Volunteer', 'volunteer'])
   if (page === 'receipt') crumbs.push(['Impact', 'impact'])
-  const currentCrumb: Record<string, string> = { discover: 'Discover', volunteer: 'Volunteer', impact: 'Impact', ngo: ngos[index]?.name, event: ngos[index]?.event, receipt: 'Receipt', verify: 'Verification', 'ngo-dashboard': sections.find((s) => s.toLowerCase() === key && s !== 'Dashboard') ?? 'NGO dashboard' }
+  const currentCrumb: Record<string, string> = { discover: 'Discover', volunteer: 'Volunteer', impact: 'Impact', ngo: ngos[index]?.name, event: ngos[index]?.event, need: 'Resource need', 'for-ngos': 'For NGOs', receipt: 'Receipt', verify: 'Verification', 'ngo-dashboard': sections.find((s) => s.toLowerCase() === key && s !== 'Dashboard') ?? 'NGO dashboard' }
   const pass = dialog?.type === 'pass' ? bookings.find((b) => b.id === dialog.booking.id) ?? dialog.booking : undefined
 
   return <div className="flex min-h-dvh flex-col bg-web-paper font-web text-base text-web-ink" lang={hi ? 'hi' : 'en-IN'}>
     <header className="sticky top-0 z-40 border-b border-web-line bg-web-paper">
       <div className={`${shell} flex min-h-[72px] flex-wrap items-center gap-x-3 gap-y-1 py-2 lg:flex-nowrap lg:gap-x-4`}>
         <Logo/>
-        <nav aria-label="Main navigation" className="flex items-center gap-1 lg:gap-2">{[['discover', t('Discover', 'खोजें')], ['volunteer', t('Volunteer', 'स्वयंसेवा')], ['impact', t('Impact', 'असर')]].map(([path, title]) => <a key={path} href={`#/${path}`} aria-current={active === path ? 'page' : undefined} className={`flex min-h-11 items-center rounded-lg px-2.5 font-semibold hover:bg-web-mint ${active === path ? 'bg-web-mint text-web-deep' : 'text-web-muted'}`}>{title}</a>)}</nav>
-        <button className={`${solid} shrink-0`} onClick={() => gift(page === 'ngo' && ngos[index] ? index : 0)}>{t('Give ₹5', '₹5 दें')}</button>
-        <form role="search" className="order-last flex min-w-0 flex-[1_1_100%] lg:order-none lg:flex-[1_1_130px] xl:ml-auto xl:max-w-[260px]" onSubmit={(e) => { e.preventDefault(); setQuery(search.trim()); nav('discover') }}><div className="flex w-full items-center rounded-xl border border-web-line bg-white focus-within:border-web-teal"><input aria-label={t('Search causes or areas', 'संस्था या इलाका खोजें')} className="min-h-11 min-w-0 flex-1 rounded-l-xl bg-transparent pl-3" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t('Search causes or areas', 'संस्था या इलाका खोजें')}/><button className="grid size-11 shrink-0 place-items-center rounded-r-xl text-web-teal hover:bg-web-mint" aria-label="Submit search"><Icon name="search" size={18}/></button></div></form>
-        <div className="ml-auto flex shrink-0 items-center gap-1 lg:ml-0" aria-label="Language"><button className={`${button} px-2.5! ${!hi ? 'bg-web-mint text-web-deep' : 'hover:bg-web-mint'}`} aria-pressed={!hi} onClick={() => setHi(false)}>EN</button><span aria-hidden="true">/</span><button lang="hi" className={`${button} px-2.5! ${hi ? 'bg-web-mint text-web-deep' : 'hover:bg-web-mint'}`} aria-pressed={hi} onClick={() => setHi(true)}>हिं</button></div>
+        <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-0.5">{[['discover', t('Discover', 'खोजें')], ['home/how-it-works', t('How it works','यह कैसे काम करता है')], ['for-ngos', t('For NGOs','संस्थाओं के लिए')], ['impact', t('Impact', 'असर')], ['home/about', t('About','परिचय')]].map(([path, title]) => <a key={path} href={`#/${path}`} aria-current={active === path ? 'page' : undefined} className={`flex min-h-11 items-center rounded-full px-2.5 font-semibold hover:bg-web-mint ${active === path ? 'bg-web-mint text-web-deep' : 'text-web-ink'}`}>{title}</a>)}</nav>
+        <button onClick={() => setDialog({ type: 'search' })} className="ml-auto grid size-11 shrink-0 place-items-center rounded-full text-brand-dark hover:bg-blush" aria-label="Search Heartly"><Icon name="search"/></button>
+        <div className="flex shrink-0 items-center gap-1" aria-label="Language"><button className={`${button} px-2.5! ${!hi ? 'bg-web-mint text-web-deep' : 'hover:bg-web-mint'}`} aria-pressed={!hi} onClick={() => setHi(false)}>EN</button><span aria-hidden="true">/</span><button lang="hi" className={`${button} px-2.5! ${hi ? 'bg-web-mint text-web-deep' : 'hover:bg-web-mint'}`} aria-pressed={hi} onClick={() => setHi(true)}>हिं</button></div>
         <button className={`${plain} shrink-0`} onClick={() => setDialog({ type: 'signin' })}>{signedIn ? t('Demo account', 'डेमो खाता') : t('Sign in', 'साइन इन')}</button>
+        <button className={`${webPrimary} shrink-0`} onClick={() => gift(page === 'ngo' && ngos[index] ? index : 0)}>{t('Give ₹5', '₹5 दें')}</button>
       </div>
     </header>
     <main ref={main} tabIndex={-1} className={`${shell} flex-1 outline-none ${page === 'home' ? '' : 'pt-5 pb-12'}`}>
@@ -337,19 +322,20 @@ export default function Desktop({ ngos, receipts, bookings, addReceipt, addBooki
       {content()}
     </main>
     <footer className="border-t border-web-line bg-web-mint"><div className={`${shell} flex flex-wrap items-center justify-between gap-4 py-6`}><div><Logo/><p className="mt-1 text-web-muted">Bengaluru · Mock prototype</p></div><nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5">
-      <button className={`${link} min-h-11`} onClick={() => note('About Heartly', 'Heartly helps neighbours find verified local causes, give or volunteer, and see the proof. This is a fictional prototype.')}>About</button><a className={`${link} inline-flex min-h-11 items-center`} href="#/verify">How we verify NGOs</a><a className={`${link} inline-flex min-h-11 items-center`} href="#/ngo-dashboard">For NGOs</a><button className={`${link} min-h-11`} onClick={() => note('Privacy', 'This prototype stores changes only for the current session. It has no payment connection or real account services. Share previews hide name and amount by default.')}>Privacy</button><button className={`${link} min-h-11`} onClick={() => note('Contact', 'Heartly is a demo, so there is no monitored inbox. For an event, the mock coordinator is shown on the event detail page.')}>Contact</button>
+      <a className={`${link} inline-flex min-h-11 items-center`} href="#/home/about">About</a><a className={`${link} inline-flex min-h-11 items-center`} href="#/verify">How we verify</a><a className={`${link} inline-flex min-h-11 items-center`} href="#/for-ngos">For NGOs</a><button className={`${link} min-h-11`} onClick={() => note('Privacy', 'This prototype stores changes only for the current session. It has no payment connection or real account services. Share previews hide name and amount by default.')}>Privacy</button><button className={`${link} min-h-11`} onClick={() => note('Contact', 'Heartly is a demo, so there is no monitored inbox. For an event, the mock coordinator is shown on the event detail page.')}>Contact</button>
     </nav></div></footer>
-    {dialog && <Popup key={dialog.type} title={dialog.type === 'gift' ? 'Make a gift' : dialog.type === 'pass' ? 'Your volunteer pass' : dialog.type === 'signin' ? 'Heartly demo account' : dialog.title} close={() => setDialog(null)}>
+    {dialog && <Popup key={dialog.type} title={dialog.type === 'gift' ? 'Make a gift' : dialog.type === 'pass' ? 'Your volunteer pass' : dialog.type === 'signin' ? 'Heartly demo account' : dialog.type === 'note' ? dialog.title : 'Search Heartly'} close={() => setDialog(null)}>
+      {dialog.type === 'search' && <form role="search" className="grid gap-3" onSubmit={e => { e.preventDefault(); setQuery(search.trim()); nav('discover') }}><label>Search causes, NGOs or areas<input autoFocus className={`${field} mt-1`} value={search} onChange={e => setSearch(e.target.value)}/></label><button className={solid}>Search</button></form>}
       {dialog.type === 'gift' && <Gift initial={dialog.ngo} ngos={ngos} add={addReceipt} onReceipt={(id) => nav(`receipt/${id}`)}/>}
       {dialog.type === 'note' && <p className="text-web-muted">{dialog.text}</p>}
       {dialog.type === 'signin' && <><p className="mb-4 text-web-muted">Try a session-only demo account. No password, email, or real account is needed.</p><button className={solid} onClick={() => { setSignedIn(!signedIn); setDialog(null) }}>{signedIn ? 'Sign out of demo' : 'Continue as demo user'}</button></>}
-      {dialog.type === 'pass' && pass && <div className="space-y-3"><div className="rounded-2xl bg-web-mint p-4 text-center"><p className="text-lg font-bold">{ngos[pass.ngo].event}</p><p>{date(offsetDay(ngos[pass.ngo].days))} · {slotsOf(ngos[pass.ngo])[dialog.slot]}</p><p>{pass.size} booked · {pass.id}</p><img src="/heartly-demo-qr.svg" alt="Scannable QR containing demo text, not a real check-in code" className="mx-auto my-3 size-32"/><p>{pass.completed ? 'Completed in this demo' : 'Confirmed · Demo pass'}</p></div>
+      {dialog.type === 'pass' && pass && <div className="space-y-3"><div className="rounded-2xl bg-web-mint p-4 text-center"><p className="text-lg font-bold">{ngos[pass.ngo].event}</p><p>{date(offsetDay(ngos[pass.ngo].days))} · {slotsOf(ngos[pass.ngo])[dialog.slot]}</p><p>{pass.size} booked · {pass.id}</p><img src={`${import.meta.env.BASE_URL}heartly-demo-qr.svg`} alt="Scannable QR containing demo text, not a real check-in code" className="mx-auto my-3 size-32"/><p>{pass.completed ? 'Completed in this demo' : 'Confirmed · Demo pass'}</p></div>
         <button className={`${solid} w-full`} onClick={() => {
           const n = ngos[pass.ngo]; const ymd = dateInput(offsetDay(n.days)).replaceAll('-', '')
           const times = dialog.slot ? ['150000', '170000'] : [['100000', '120000'], ['090000', '110000'], ['080000', '100000'], ['073000', '093000']][pass.ngo]
           save(`${pass.id}.ics`, ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Heartly//Demo Calendar//EN', 'BEGIN:VEVENT', `UID:${pass.id}@heartly.example`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')}`, `DTSTART;TZID=Asia/Kolkata:${ymd}T${times[0]}`, `DTEND;TZID=Asia/Kolkata:${ymd}T${times[1]}`, `SUMMARY:${n.event} (Heartly demo)`, `LOCATION:${n.area}\\, Bengaluru`, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n'), 'text/calendar;charset=utf-8')
         }}><Icon name="calendar"/> Add to calendar</button>
-        <button className={`${plain} w-full`} onClick={() => { if (!pass.completed) completeBooking(pass.id); nav('impact') }}>{pass.completed ? 'See impact' : 'Simulate attendance and see impact'}</button>
+        {!pass.completed ? <button className={`${plain} w-full`} onClick={() => completeBooking(pass.id)}>Simulate check-in · record 2 hours</button> : <><button className={`${plain} w-full`} onClick={() => savePdf(`heartly-certificate-${pass.id}.pdf`, ['Heartly - Demo volunteer certificate', '2 volunteer hours recorded', ngos[pass.ngo].event, pass.id])}>Download demo certificate</button><a className={`${plain} w-full`} href="#/impact">See hours in Impact</a></>}
       </div>}
     </Popup>}
   </div>
